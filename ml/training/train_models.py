@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 import joblib
@@ -8,12 +9,16 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
-    classification_report,
-    f1_score,
     precision_score,
     recall_score,
+    f1_score,
+    roc_auc_score,
+    classification_report,
+    confusion_matrix
 )
 from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
@@ -26,18 +31,12 @@ from xgboost import XGBClassifier
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-DATA_DIR = (
-    PROJECT_ROOT
-    / "ml"
-    / "data"
-    / "processed"
-)
+DATA_DIR = PROJECT_ROOT / "ml" / "data" / "processed"
+MODEL_DIR = PROJECT_ROOT / "ml" / "models"
+RESULT_DIR = PROJECT_ROOT / "ml" / "evaluation" / "results"
 
-MODEL_DIR = (
-    PROJECT_ROOT
-    / "ml"
-    / "models"
-)
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+RESULT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # ============================================================
@@ -50,195 +49,122 @@ RANDOM_STATE = 42
 
 
 # ============================================================
-# LOAD DATA
+# LOAD ALL DATASETS
 # ============================================================
 
 def load_training_data():
-    """
-    Load all feature-engineered CIC-IDS2017 files.
-    """
 
-    files = sorted(
-        DATA_DIR.glob("*_features.csv")
-    )
+    files = sorted(DATA_DIR.glob("*_features.csv"))
 
     if not files:
         raise FileNotFoundError(
             f"No feature files found in: {DATA_DIR}"
         )
 
-    dataframes = []
+    frames = []
 
-    print("Loading feature datasets...")
+    print("\nLoading CIC-IDS2017 datasets...")
 
     for file in files:
 
-        print(f"Loading: {file.name}")
+        print("Loading:", file.name)
 
-        df = pd.read_csv(
-            file,
-            low_memory=False
-        )
+        df = pd.read_csv(file, low_memory=False)
 
-        dataframes.append(df)
+        if "Target" not in df.columns:
+            raise ValueError(
+                f"Target column missing in {file.name}"
+            )
 
-    data = pd.concat(
-        dataframes,
-        ignore_index=True
-    )
+        frames.append(df)
 
-    print(
-        f"\nTotal available rows: "
-        f"{len(data):,}"
-    )
+    data = pd.concat(frames, ignore_index=True)
+
+    print("\nTotal records:", f"{len(data):,}")
 
     return data
 
 
 # ============================================================
-# PREPARE FEATURES
+# PREPARE DATA
 # ============================================================
 
 def prepare_data(df):
-    """
-    Separate features and target.
-
-    Target:
-        0 = BENIGN
-        1 = ATTACK
-    """
-
-    print("\nPreparing features...")
 
     if "Target" not in df.columns:
-        raise ValueError(
-            "Target column not found."
-        )
+        raise ValueError("Target column not found.")
 
-    # Target
     y = df["Target"].astype(int)
 
-    # Remove target from features
-    X = df.drop(
-        columns=["Target"],
-        errors="ignore"
-    )
+    X = df.drop(columns=["Target"])
 
-    # Keep numeric columns only
-    X = X.select_dtypes(
-        include=["int64", "float64"]
-    )
+    X = X.select_dtypes(include=[np.number])
 
-    # Replace infinite values
-    X = X.replace(
-        [np.inf, -np.inf],
-        np.nan
-    )
+    X = X.replace([np.inf, -np.inf], np.nan)
 
-    # Fill missing values using median
-    X = X.fillna(
-        X.median()
-    )
+    if X.shape[1] == 0:
+        raise ValueError("No numeric features found.")
 
-    # Final safety check
-    if X.isnull().sum().sum() > 0:
-        raise ValueError(
-            "Missing values still exist after preprocessing."
-        )
+    if y.nunique() != 2:
+        raise ValueError("Target must contain BENIGN and ATTACK.")
 
-    if not np.isfinite(X.to_numpy()).all():
-        raise ValueError(
-            "Infinite values still exist after preprocessing."
-        )
+    if not set(y.unique()).issubset({0, 1}):
+        raise ValueError("Target must contain only 0 and 1.")
 
-    print(
-        f"Number of features: "
-        f"{X.shape[1]}"
-    )
-
-    print(
-        f"Normal samples: "
-        f"{(y == 0).sum():,}"
-    )
-
-    print(
-        f"Attack samples: "
-        f"{(y == 1).sum():,}"
-    )
+    print("\nFeature count:", X.shape[1])
+    print("BENIGN records:", int((y == 0).sum()))
+    print("ATTACK records:", int((y == 1).sum()))
 
     return X, y
 
 
 # ============================================================
-# EVALUATION
+# MODEL EVALUATION
 # ============================================================
 
-def evaluate_model(
-    name,
-    model,
-    X_test,
-    y_test
-):
-    """
-    Evaluate a trained classification model.
-    """
+def evaluate_model(name, model, X_test, y_test):
 
-    predictions = model.predict(
-        X_test
-    )
+    predictions = model.predict(X_test)
 
-    accuracy = accuracy_score(
-        y_test,
-        predictions
-    )
+    probabilities = model.predict_proba(X_test)[:, 1]
+
+    accuracy = accuracy_score(y_test, predictions)
 
     precision = precision_score(
-        y_test,
-        predictions,
-        zero_division=0
+        y_test, predictions, zero_division=0
     )
 
     recall = recall_score(
-        y_test,
-        predictions,
-        zero_division=0
+        y_test, predictions, zero_division=0
     )
 
     f1 = f1_score(
+        y_test, predictions, zero_division=0
+    )
+
+    roc_auc = roc_auc_score(y_test, probabilities)
+
+    print("\n" + "=" * 65)
+    print(name)
+    print("=" * 65)
+
+    print(f"Accuracy  : {accuracy * 100:.2f}%")
+    print(f"Precision : {precision * 100:.2f}%")
+    print(f"Recall    : {recall * 100:.2f}%")
+    print(f"F1-score  : {f1:.4f}")
+    print(f"ROC-AUC   : {roc_auc:.4f}")
+
+    print("\nClassification report:")
+
+    report = classification_report(
         y_test,
         predictions,
+        labels=[0, 1],
+        target_names=["BENIGN", "ATTACK"],
         zero_division=0
     )
 
-    print("\n" + "=" * 60)
-    print(name)
-    print("=" * 60)
-
-    print(
-        f"Accuracy : {accuracy:.4f}"
-    )
-
-    print(
-        f"Precision: {precision:.4f}"
-    )
-
-    print(
-        f"Recall   : {recall:.4f}"
-    )
-
-    print(
-        f"F1 Score : {f1:.4f}"
-    )
-
-    print("\nClassification Report:")
-
-    print(
-        classification_report(
-            y_test,
-            predictions,
-            zero_division=0
-        )
-    )
+    print(report)
 
     return {
         "Model": name,
@@ -246,37 +172,29 @@ def evaluate_model(
         "Precision": precision,
         "Recall": recall,
         "F1": f1,
+        "ROC-AUC": roc_auc
     }
 
 
 # ============================================================
-# MAIN
+# MAIN TRAINING FUNCTION
 # ============================================================
 
 def main():
 
-    # Create model directory
-    MODEL_DIR.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    print("=" * 65)
+    print("CYBERGUARD-AI MODEL TRAINING")
+    print("=" * 65)
 
-    # --------------------------------------------------------
-    # 1. LOAD DATA
-    # --------------------------------------------------------
+    # 1. Load all eight files
 
     df = load_training_data()
 
-    # --------------------------------------------------------
-    # 2. STRATIFIED SAMPLE
-    # --------------------------------------------------------
+    # 2. Stratified sampling
 
     if len(df) > SAMPLE_SIZE:
 
-        print(
-            f"\nSampling {SAMPLE_SIZE:,} records "
-            f"using stratified sampling..."
-        )
+        print("\nCreating stratified sample...")
 
         df, _ = train_test_split(
             df,
@@ -285,48 +203,15 @@ def main():
             random_state=RANDOM_STATE
         )
 
-    print(
-        f"Training dataset size: "
-        f"{len(df):,}"
-    )
+    print("\nSample size:", len(df))
 
-    print("\nSample target distribution:")
-
-    print(
-        df["Target"]
-        .value_counts()
-        .sort_index()
-    )
-
-    # --------------------------------------------------------
-    # 3. PREPARE FEATURES
-    # --------------------------------------------------------
+    # 3. Prepare features
 
     X, y = prepare_data(df)
 
-    # Save feature names
-    feature_names = list(
-        X.columns
-    )
+    feature_names = list(X.columns)
 
-    feature_names_path = (
-        MODEL_DIR
-        / "feature_names.joblib"
-    )
-
-    joblib.dump(
-        feature_names,
-        feature_names_path
-    )
-
-    print(
-        f"\nFeature names saved to:\n"
-        f"{feature_names_path}"
-    )
-
-    # --------------------------------------------------------
-    # 4. TRAIN / TEST SPLIT
-    # --------------------------------------------------------
+    # 4. Split BEFORE fitting imputation
 
     X_train, X_test, y_train, y_test = train_test_split(
         X,
@@ -336,275 +221,188 @@ def main():
         random_state=RANDOM_STATE
     )
 
-    print(
-        f"\nTraining samples: "
-        f"{len(X_train):,}"
-    )
+    print("\nTraining records:", len(X_train))
+    print("Testing records:", len(X_test))
 
-    print(
-        f"Testing samples : "
-        f"{len(X_test):,}"
-    )
+    del df, X, y
 
-    # --------------------------------------------------------
-    # 5. STANDARDIZATION
-    # --------------------------------------------------------
+    # 5. Define model pipelines
 
-    scaler = StandardScaler()
+    logistic_model = Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
+        ("scaler", StandardScaler()),
+        (
+            "classifier",
+            LogisticRegression(
+                max_iter=1000,
+                class_weight="balanced",
+                random_state=RANDOM_STATE
+            )
+        )
+    ])
 
-    X_train_scaled = scaler.fit_transform(
-        X_train
-    )
+    decision_tree = Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
+        (
+            "classifier",
+            DecisionTreeClassifier(
+                max_depth=20,
+                class_weight="balanced",
+                random_state=RANDOM_STATE
+            )
+        )
+    ])
 
-    X_test_scaled = scaler.transform(
-        X_test
-    )
+    random_forest = Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
+        (
+            "classifier",
+            RandomForestClassifier(
+                n_estimators=100,
+                max_depth=20,
+                class_weight="balanced",
+                n_jobs=-1,
+                random_state=RANDOM_STATE
+            )
+        )
+    ])
 
-    # Save scaler
-    scaler_path = (
-        MODEL_DIR
-        / "scaler.joblib"
-    )
+    xgb_model = Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
+        (
+            "classifier",
+            XGBClassifier(
+                n_estimators=100,
+                max_depth=8,
+                learning_rate=0.1,
+                subsample=0.8,
+                colsample_bytree=0.8,
+                eval_metric="logloss",
+                n_jobs=-1,
+                random_state=RANDOM_STATE,
+                tree_method="hist"
+            )
+        )
+    ])
 
-    joblib.dump(
-        scaler,
-        scaler_path
-    )
+    models = [
+        ("Logistic Regression", logistic_model),
+        ("Decision Tree", decision_tree),
+        ("Random Forest", random_forest),
+        ("XGBoost", xgb_model)
+    ]
 
-    print(
-        f"\nScaler saved to:\n"
-        f"{scaler_path}"
-    )
-
-    # --------------------------------------------------------
-    # RESULTS
-    # --------------------------------------------------------
+    # 6. Train and evaluate
 
     results = []
 
-    # ========================================================
-    # MODEL 1 — LOGISTIC REGRESSION
-    # ========================================================
+    trained_models = {}
 
-    print(
-        "\nTraining Logistic Regression..."
-    )
+    for name, model in models:
 
-    logistic_model = LogisticRegression(
-        max_iter=1000,
-        class_weight="balanced",
-        random_state=RANDOM_STATE
-    )
+        print("\nTraining:", name)
 
-    logistic_model.fit(
-        X_train_scaled,
-        y_train
-    )
+        model.fit(X_train, y_train)
 
-    results.append(
-        evaluate_model(
-            "Logistic Regression",
-            logistic_model,
-            X_test_scaled,
-            y_test
-        )
-    )
-
-    # ========================================================
-    # MODEL 2 — DECISION TREE
-    # ========================================================
-
-    print(
-        "\nTraining Decision Tree..."
-    )
-
-    decision_tree = DecisionTreeClassifier(
-        max_depth=20,
-        class_weight="balanced",
-        random_state=RANDOM_STATE
-    )
-
-    decision_tree.fit(
-        X_train,
-        y_train
-    )
-
-    results.append(
-        evaluate_model(
-            "Decision Tree",
-            decision_tree,
+        metrics = evaluate_model(
+            name,
+            model,
             X_test,
             y_test
         )
-    )
 
-    # ========================================================
-    # MODEL 3 — RANDOM FOREST
-    # ========================================================
+        results.append(metrics)
 
-    print(
-        "\nTraining Random Forest..."
-    )
+        trained_models[name] = model
 
-    random_forest = RandomForestClassifier(
-        n_estimators=100,
-        max_depth=20,
-        class_weight="balanced",
-        n_jobs=-1,
-        random_state=RANDOM_STATE
-    )
+    # 7. Save XGBoost pipeline
 
-    random_forest.fit(
-        X_train,
-        y_train
-    )
+    final_model = trained_models["XGBoost"]
 
-    results.append(
-        evaluate_model(
-            "Random Forest",
-            random_forest,
-            X_test,
-            y_test
-        )
-    )
+    model_path = MODEL_DIR / "xgboost_model.joblib"
 
-    # ========================================================
-    # MODEL 4 — XGBOOST
-    # ========================================================
+    joblib.dump(final_model, model_path)
 
-    print(
-        "\nTraining XGBoost..."
-    )
+    # Save feature names
 
-    xgb_model = XGBClassifier(
-        n_estimators=100,
-        max_depth=8,
-        learning_rate=0.1,
-        subsample=0.8,
-        colsample_bytree=0.8,
-        eval_metric="logloss",
-        n_jobs=-1,
-        random_state=RANDOM_STATE
-    )
+    feature_path = MODEL_DIR / "feature_names.joblib"
 
-    xgb_model.fit(
-        X_train,
-        y_train
-    )
+    joblib.dump(feature_names, feature_path)
 
-    results.append(
-        evaluate_model(
-            "XGBoost",
-            xgb_model,
-            X_test,
-            y_test
-        )
-    )
+    # Save standalone scaler for the Logistic Regression model
 
-    # --------------------------------------------------------
-    # SAVE XGBOOST MODEL
-    # --------------------------------------------------------
-
-    xgb_model_path = (
-        MODEL_DIR
-        / "xgboost_model.joblib"
-    )
+    scaler_path = MODEL_DIR / "scaler.joblib"
 
     joblib.dump(
-        xgb_model,
-        xgb_model_path
+        trained_models["Logistic Regression"].named_steps["scaler"],
+        scaler_path
     )
 
-    print(
-        f"\nXGBoost model saved to:\n"
-        f"{xgb_model_path}"
+    # 8. Save model comparison
+
+    results_df = pd.DataFrame(results)
+
+    results_path = MODEL_DIR / "model_comparison.csv"
+
+    results_df.to_csv(results_path, index=False)
+
+    print("\nMODEL COMPARISON")
+
+    print(results_df.to_string(index=False))
+
+    # 9. Save XGBoost confusion matrix
+
+    predictions = final_model.predict(X_test)
+
+    matrix = confusion_matrix(
+        y_test,
+        predictions,
+        labels=[0, 1]
     )
 
-    # --------------------------------------------------------
-    # MODEL COMPARISON
-    # --------------------------------------------------------
-
-    results_df = pd.DataFrame(
-        results
+    matrix_df = pd.DataFrame(
+        matrix,
+        index=["Actual BENIGN", "Actual ATTACK"],
+        columns=["Predicted BENIGN", "Predicted ATTACK"]
     )
 
-    print(
-        "\n" + "=" * 70
+    matrix_path = RESULT_DIR / "training_confusion_matrix.csv"
+
+    matrix_df.to_csv(matrix_path)
+
+    print("\nXGBoost confusion matrix:")
+    print(matrix_df)
+
+    # 10. Save classification report
+
+    report = classification_report(
+        y_test,
+        predictions,
+        labels=[0, 1],
+        target_names=["BENIGN", "ATTACK"],
+        zero_division=0
     )
 
-    print(
-        "MODEL COMPARISON"
-    )
+    report_path = RESULT_DIR / "training_classification_report.txt"
 
-    print(
-        "=" * 70
-    )
+    with open(report_path, "w", encoding="utf-8") as file:
+        file.write(report)
 
-    print(
-        results_df.to_string(
-            index=False
-        )
-    )
+    # 11. Final summary
 
-    # --------------------------------------------------------
-    # SAVE COMPARISON
-    # --------------------------------------------------------
+    print("\n" + "=" * 65)
+    print("CYBERGUARD-AI TRAINING COMPLETED")
+    print("=" * 65)
 
-    results_path = (
-        MODEL_DIR
-        / "model_comparison.csv"
-    )
+    print("Model:", model_path)
+    print("Features:", feature_path)
+    print("Comparison:", results_path)
+    print("Confusion matrix:", matrix_path)
+    print("Classification report:", report_path)
 
-    results_df.to_csv(
-        results_path,
-        index=False
-    )
+    print("\nExisting model file has been updated.")
+    print("All preprocessing is now included in the saved XGBoost pipeline.")
 
-    print(
-        f"\nModel comparison saved to:\n"
-        f"{results_path}"
-    )
-
-    # --------------------------------------------------------
-    # FINAL SUMMARY
-    # --------------------------------------------------------
-
-    print(
-        "\n" + "=" * 70
-    )
-
-    print(
-        "TRAINING COMPLETE"
-    )
-
-    print(
-        "=" * 70
-    )
-
-    print(
-        "\nSaved model files:"
-    )
-
-    print(
-        f"1. {xgb_model_path.name}"
-    )
-
-    print(
-        f"2. {scaler_path.name}"
-    )
-
-    print(
-        f"3. {feature_names_path.name}"
-    )
-
-    print(
-        f"4. {results_path.name}"
-    )
-
-
-# ============================================================
-# ENTRY POINT
-# ============================================================
 
 if __name__ == "__main__":
     main()
