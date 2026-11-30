@@ -614,3 +614,152 @@ tbody tr:hover { background: #19283c; }
   .history-stats { grid-template-columns: 1fr; }
   .about-hero { align-items: flex-start; padding: 20px; }
 }
+
+
+/* THEME SWITCHER */
+.theme-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin: -12px 0 18px;
+}
+.theme-label { color: #8fa2ba; font-size: 12px; }
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid #34516d;
+  border-radius: 22px;
+  background: #192c43;
+  color: #dceeff;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.theme-toggle:hover { background: #23415e; }
+.theme-toggle-icon { font-size: 16px; line-height: 1; }
+
+/* LIGHT THEME */
+.app.light-theme {
+  background: #f3f6fb;
+  color: #1e293b;
+}
+.app.light-theme .sidebar {
+  background: #ffffff;
+  border-right-color: #dce4ee;
+  box-shadow: 3px 0 18px #1e293b0a;
+}
+.app.light-theme .brand h2,
+.app.light-theme .page-heading h1,
+.app.light-theme .panel h2,
+.app.light-theme .stat-card h2,
+.app.light-theme .upload-box h3,
+.app.light-theme .empty-state h3,
+.app.light-theme .report-card h3,
+.app.light-theme .about-hero h2 { color: #172033; }
+.app.light-theme .brand small,
+.app.light-theme .nav-label,
+.app.light-theme .sidebar-bottom small { color: #718096; }
+.app.light-theme .nav-link { color: #526176; }
+.app.light-theme .nav-link:hover { background: #edf4fb; color: #172033; }
+.app.light-theme .nav-link.active { background: #e5f3ff; border-color: #b8dcf5; color: #087db5; }
+.app.light-theme .nav-count { background: #dceefa; color: #17618b; }
+.app.light-theme .sidebar-bottom { border-top-color: #e1e8f0; }
+.app.light-theme .sidebar-status,
+.app.light-theme .sidebar-bottom p { color: #526176; }
+.app.light-theme .main-content { background: #f3f6fb; }
+.app.light-theme .page-heading p,
+.app.light-theme .panel-heading p,
+.app.light-theme .chart-panel > p,
+.app.light-theme .report-description { color: #64748b; }
+.app.light-theme .api-status { background: #ffffff; border-color: #dce4ee; color: #334155; }
+.app.light-theme .welcome { background: linear-gradient(110deg, #e3f3ff, #edf4ff 65%, #f1f5ff); border-color: #c5dff2; }
+.app.light-theme .welcome h2 { color: #13243a; }
+.app.light-theme .welcome p { color: #475569; }
+.app.light-theme .welcome-shield { background: #ffffffa8; border-color: #b8d8ed; color: #1685bd; }
+.app.light-theme .stat-card,
+.app.light-theme .panel { background: #ffffff; border-color: #dfe6ef; box-shadow: 0 3px 12px #1e293b08; }
+.app.light-theme .stat-card > span,
+.app.light-theme .stat-card p { color: #64748b; }
+.app.light-theme .stat-card h2 { color: #172033; }
+.app.light-theme th { color: #64748b; border-bottom-color: #dce4ee; }
+.app.light-theme td { color: #334155; border-bottom-color: #e7edf4; }
+.app.light-theme tbody tr:hover { background: #f1f6fb; }
+.app.light-theme .secondary-button { background: #eef4fa; border-color: #cbd8e6; color: #334155; }
+.app.light-theme .secondary-button:hover { background: #e2edf7; }
+.app.light-theme .text-button { color: #087db5; }
+.app.light-theme .upload-box { background: #f8fbff; border-color: #a9c5dc; }
+.app.light-theme .upload-box > p,
+.app.light-theme .note { color: #64748b !important; }
+.app.light-theme .file-info { background: #f0f7fc; border-color: #cbddeb; }
+.app.light-theme .file-info strong { color: #1e293b; }
+.app.light-theme .file-info small { color: #64748b; }
+.app.light-theme .result-card.attack { background: #fff1f2; border-color: #f2b8c0; }
+.app.light-theme .result-card.benign { background: #ecfdf5; border-color: #a7dfc4; }
+.app.light-theme .result-card p { color: #475569; }
+.app.light-theme .result-details div { background: #ffffffb8; }
+.app.light-theme .result-details span { color: #64748b; }
+.app.light-theme .result-details strong { color: #172033; }
+.app.light-theme .empty-state { color: #64748b; }
+.app.light-theme .report-card { background: #ffffff; border-color: #dfe6ef; }
+.app.light-theme .report-card p { color: #64748b; }
+.app.light-theme .tech-grid div { background: #f8fafc; border-color: #dfe6ef; }
+.app.light-theme .tech-grid strong { color: #087db5; }
+.app.light-theme .tech-grid span,
+.app.light-theme .algorithm-list span { color: #64748b; }
+.app.light-theme .algorithm-list div { color: #334155; border-bottom-color: #e2e8f0; }
+.app.light-theme .limitation-panel { border-color: #e7cda6; }
+.app.light-theme .limitation-panel p { color: #795b32; }
+.app.light-theme .chart-row > span,
+.app.light-theme .chart-row strong { color: #334155; }
+.app.light-theme .chart-track { background: #e2e8f0; }
+.app.light-theme .highlight-row { background: #eaf6ff; }
+.app.light-theme .highlight-row td { color: #075985; }
+.app.light-theme .evaluation-grid div { background: #f8fafc; border-color: #dfe6ef; }
+.app.light-theme .evaluation-grid span { color: #64748b; }
+.app.light-theme .evaluation-grid strong { color: #087db5; }
+.app.light-theme .evaluation-warning { background: #fff8eb; border-color: #ead2a8; }
+.app.light-theme .evaluation-warning strong { color: #8a5a12; }
+.app.light-theme .evaluation-warning p { color: #755b35; }
+.app.light-theme .architecture-node { background: linear-gradient(110deg, #eaf5fc, #f1f6ff); border-color: #bfd7e8; }
+.app.light-theme .architecture-node h3 { color: #172033; }
+.app.light-theme .architecture-node p { color: #526176; }
+.app.light-theme .app-footer { border-top-color: #dce4ee; color: #64748b; }
+.app.light-theme .theme-label { color: #64748b; }
+.app.light-theme .theme-toggle { background: #ffffff; border-color: #cbd8e6; color: #334155; }
+.app.light-theme .theme-toggle:hover { background: #edf4fb; }
+
+@media print {
+  .theme-toolbar { display: none !important; }
+  .app, .main-content { background: #ffffff !important; color: #111827 !important; }
+  .sidebar { position: static !important; }
+}
+/* Improve text visibility in Light Mode only */
+.app.light-theme {
+  color: #111111;
+}
+
+.app.light-theme h1,
+.app.light-theme h2,
+.app.light-theme h3,
+.app.light-theme h4,
+.app.light-theme p,
+.app.light-theme label,
+.app.light-theme span,
+.app.light-theme td,
+.app.light-theme th,
+.app.light-theme li {
+  color: #111111;
+  font-weight: 600;
+}
+
+/* Keep secondary text readable */
+.app.light-theme small,
+.app.light-theme .subtitle,
+.app.light-theme .description {
+  color: #333333;
+  font-weight: 500;
+}

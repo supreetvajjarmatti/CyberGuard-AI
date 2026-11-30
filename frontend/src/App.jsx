@@ -98,6 +98,21 @@ function App() {
   const [error, setError] = useState("");
   const [activePage, setActivePage] = useState("Dashboard");
   const [history, setHistory] = useState(readHistory);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("cyberguard_theme") || "dark";
+    } catch {
+      return "dark";
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("cyberguard_theme", theme);
+    } catch {
+      // Theme still works for the current session if storage is unavailable.
+    }
+  }, [theme]);
 
   useEffect(() => {
     let mounted = true;
@@ -257,7 +272,7 @@ function App() {
   );
 
   return (
-    <div className="app">
+    <div className={`app ${theme}-theme`} data-theme={theme}>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-icon">C</div>
@@ -298,6 +313,19 @@ function App() {
       </aside>
 
       <main className="main-content">
+        <div className="theme-toolbar">
+          <span className="theme-label">Appearance</span>
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          >
+            <span className="theme-toggle-icon">{theme === "dark" ? "☀" : "☾"}</span>
+            {theme === "dark" ? "Light Mode" : "Dark Mode"}
+          </button>
+        </div>
         {activePage === "Dashboard" && (
           <>
             {heading("Dashboard Overview", "Welcome to your intelligent network intrusion detection system.")}
