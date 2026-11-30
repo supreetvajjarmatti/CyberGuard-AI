@@ -683,7 +683,14 @@ function App() {
 
         {error && activePage !== "Analyze Traffic" && <div className="error-message">⚠ {error}</div>}
 
-        <footer><span>CyberGuard-AI</span> · M.Tech Computer Science Project · 2026</footer>
+        <footer className="app-footer">
+  <div className="footer-links">
+    <a href="#terms">Terms & Conditions</a>
+    <a href="#privacy">Privacy Policy</a>
+  </div>
+
+  <p>© 2026 Supreet Vajjaramatti. All Rights Reserved.</p>
+</footer>
       </main>
     </div>
   );
