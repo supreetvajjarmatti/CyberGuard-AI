@@ -53,22 +53,16 @@ function downloadJSON(history) {
   );
 }
 
-function PageHeading({ title, subtitle, apiStatus, modelStatus }) {
+function PageHeading({ title, subtitle, apiStatus }) {
   return (
     <div className="page-heading">
       <div>
         <h1>{title}</h1>
         <p>{subtitle}</p>
       </div>
-      <div className="status-group">
-        <div className="api-status">
-          <span className={`dot ${apiStatus === "Online" ? "online" : "offline"}`} />
-          Backend: {apiStatus}
-        </div>
-        <div className="api-status model-status">
-          <span className={`dot ${modelStatus === "Loaded" ? "online" : "offline"}`} />
-          Model: {modelStatus}
-        </div>
+      <div className="api-status">
+        <span className={`dot ${apiStatus === "Online" ? "online" : "offline"}`} />
+        API: {apiStatus}
       </div>
     </div>
   );
@@ -97,11 +91,7 @@ function ResultCard({ item }) {
 
 function App() {
   const [apiStatus, setApiStatus] = useState("Checking...");
-  const [modelStatus, setModelStatus] = useState("Checking...");
   const [selectedFile, setSelectedFile] = useState(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [historySearch, setHistorySearch] = useState("");
-  const [historyFilter, setHistoryFilter] = useState("ALL");
   const [features, setFeatures] = useState(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
@@ -132,16 +122,11 @@ function App() {
           if (!response.ok) throw new Error("API unavailable");
           return response.json();
         })
-        .then((health) => {
-          if (!mounted) return;
-          setApiStatus("Online");
-          setModelStatus(health?.model ? "Loaded" : "Unavailable");
+        .then(() => {
+          if (mounted) setApiStatus("Online");
         })
         .catch(() => {
-          if (mounted) {
-            setApiStatus("Offline");
-            setModelStatus("Unavailable");
-          }
+          if (mounted) setApiStatus("Offline");
         });
     };
 
@@ -161,8 +146,10 @@ function App() {
     }
   }, [history]);
 
-  const processCSVFile = (file) => {
+  const handleFileChange = (event) => {
+    const file = event.target.files?.[0];
     if (!file) return;
+
     setSelectedFile(file);
     setFeatures(null);
     setResult(null);
@@ -190,6 +177,7 @@ function App() {
 
         const row = parsed.data[0];
         const numericFeatures = {};
+
         Object.entries(row).forEach(([key, value]) => {
           if (["Label", "Target", ""].includes(key)) return;
           if (value === null || value === undefined || String(value).trim() === "") return;
@@ -198,21 +186,15 @@ function App() {
         });
 
         if (Object.keys(numericFeatures).length !== 78) {
-          setError(`Expected 78 numeric features, but found ${Object.keys(numericFeatures).length}. Please upload a compatible processed CIC-IDS2017 CSV file.`);
+          setError(
+            `Expected 78 numeric features, but found ${Object.keys(numericFeatures).length}. Please upload a compatible processed CIC-IDS2017 CSV file.`
+          );
           return;
         }
         setFeatures(numericFeatures);
       },
       error: () => setError("Unable to read the CSV file.")
     });
-  };
-
-  const handleFileChange = (event) => processCSVFile(event.target.files?.[0]);
-
-  const handleDrop = (event) => {
-    event.preventDefault();
-    setIsDragging(false);
-    processCSVFile(event.dataTransfer.files?.[0]);
   };
 
   const analyzeTraffic = async () => {
@@ -285,15 +267,8 @@ function App() {
     HIGH: history.filter((item) => item.risk_level === "HIGH").length
   };
 
-  const filteredHistory = history.filter((item) => {
-    const matchesFilter = historyFilter === "ALL" ||
-      (historyFilter === "ATTACK" ? Number(item.target) === 1 : Number(item.target) === 0);
-    const searchText = `${item.filename} ${item.prediction} ${item.risk_level} ${item.date}`.toLowerCase();
-    return matchesFilter && searchText.includes(historySearch.toLowerCase().trim());
-  });
-
   const heading = (title, subtitle) => (
-    <PageHeading title={title} subtitle={subtitle} apiStatus={apiStatus} modelStatus={modelStatus} />
+    <PageHeading title={title} subtitle={subtitle} apiStatus={apiStatus} />
   );
 
   return (
@@ -330,7 +305,7 @@ function App() {
         <div className="sidebar-bottom">
           <div className="sidebar-status">
             <span className={`dot ${apiStatus === "Online" ? "online" : "offline"}`} />
-            <span>Backend {apiStatus} · Model {modelStatus}</span>
+            <span>Backend {apiStatus}</span>
           </div>
           <p>Machine Learning System</p>
           <small>M.Tech Computer Science · 2026</small>
@@ -386,24 +361,6 @@ function App() {
               <div className="stat-card">
                 <div className="stat-icon red">!</div>
                 <span>Attack Predictions</span><h2>{attackCount}</h2><p>Saved ATTACK results</p>
-              </div>
-            </section>
-
-            <section className="stats analytics-extra">
-              <div className="stat-card"><span>Total Predictions</span><h2>{totalPredictions}</h2><p>Saved browser records</p></div>
-              <div className="stat-card"><span>Attack Percentage</span><h2>{attackPercentage.toFixed(1)}%</h2><p>Of saved predictions</p></div>
-            </section>
-
-            <section className="panel system-status-panel">
-              <div className="panel-heading">
-                <div><h2>System & API Status</h2><p>Automatically refreshed every 10 seconds.</p></div>
-                <span className={`status-pill ${apiStatus === "Online" ? "safe" : "danger"}`}>{apiStatus}</span>
-              </div>
-              <div className="system-status-grid">
-                <div><span>Backend API</span><strong className={apiStatus === "Online" ? "green-text" : "red-text"}>{apiStatus}</strong></div>
-                <div><span>ML Model</span><strong className={modelStatus === "Loaded" ? "green-text" : "red-text"}>{modelStatus}</strong></div>
-                <div><span>Algorithm</span><strong>XGBoost</strong></div>
-                <div><span>Input Features</span><strong>78</strong></div>
               </div>
             </section>
 
@@ -482,18 +439,13 @@ function App() {
                 <div><h2>Upload Network Traffic</h2><p>Use a cleaned CIC-IDS2017 CSV containing 78 numerical features.</p></div>
                 <span className="small-tag">XGBoost Model</span>
               </div>
-              <div
-                className={`upload-box ${isDragging ? "drag-active" : ""}`}
-                onDragOver={(event) => { event.preventDefault(); setIsDragging(true); }}
-                onDragLeave={(event) => { event.preventDefault(); setIsDragging(false); }}
-                onDrop={handleDrop}
-              >
+              <div className="upload-box">
                 <div className="upload-icon">⇧</div>
-                <h3>Drag & drop your CSV file</h3>
-                <p>Drop a compatible file here, or browse from your device.</p>
+                <h3>Choose your CSV file</h3>
+                <p>Select a network traffic dataset from your computer.</p>
                 <label className="upload-button">
                   Browse CSV File
-                  <input type="file" accept=".csv,text/csv" onChange={handleFileChange} hidden />
+                  <input type="file" accept=".csv" onChange={handleFileChange} hidden />
                 </label>
 
                 {selectedFile && (
@@ -510,7 +462,7 @@ function App() {
                 <button className="primary-button analyze-button" onClick={analyzeTraffic} disabled={!features || loading || apiStatus !== "Online"}>
                   {loading ? "Analyzing traffic..." : "Run Threat Detection →"}
                 </button>
-                <p className="note">CSV only · 78 numeric features required · This prototype analyzes the first data row.</p>
+                <p className="note">This prototype analyzes the first data row of the uploaded CSV file.</p>
               </div>
             </section>
 
@@ -543,22 +495,6 @@ function App() {
                 <div><h2>Saved Analysis Records</h2><p>Results are saved in this browser on this computer.</p></div>
                 <button className="secondary-button" onClick={() => downloadCSV(history)} disabled={!history.length}>↓ Export CSV</button>
               </div>
-              {history.length > 0 && (
-                <div className="history-tools">
-                  <input
-                    type="search"
-                    value={historySearch}
-                    onChange={(event) => setHistorySearch(event.target.value)}
-                    placeholder="Search filename, prediction, risk or date..."
-                    aria-label="Search prediction history"
-                  />
-                  <select value={historyFilter} onChange={(event) => setHistoryFilter(event.target.value)} aria-label="Filter predictions">
-                    <option value="ALL">All predictions</option>
-                    <option value="BENIGN">BENIGN only</option>
-                    <option value="ATTACK">ATTACK only</option>
-                  </select>
-                </div>
-              )}
               {history.length === 0 ? (
                 <div className="empty-state">
                   <div>◷</div><h3>Your history is empty</h3><p>Completed predictions will automatically appear here.</p>
@@ -569,7 +505,7 @@ function App() {
                   <table>
                     <thead><tr><th>Date</th><th>Filename</th><th>Prediction</th><th>Confidence</th><th>Risk</th><th>Download</th></tr></thead>
                     <tbody>
-                      {filteredHistory.map((item) => (
+                      {history.map((item) => (
                         <tr key={item.id}>
                           <td>{item.date}</td><td className="filename-cell">{item.filename}</td>
                           <td><span className={`status-pill ${Number(item.target) === 1 ? "danger" : "safe"}`}>{item.prediction}</span></td>
@@ -581,12 +517,11 @@ function App() {
                       ))}
                     </tbody>
                   </table>
-                  {filteredHistory.length === 0 && <p className="no-filter-results">No records match your search or filter.</p>}
                 </div>
               )}
               {history.length > 0 && (
                 <div className="history-footer">
-                  <span>Showing {filteredHistory.length} of {history.length} saved prediction(s)</span>
+                  <span>{history.length} saved prediction(s)</span>
                   <button className="danger-text-button" onClick={clearHistory}>Clear History</button>
                 </div>
               )}
