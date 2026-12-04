@@ -1,9 +1,12 @@
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.schemas import (
     PredictionRequest,
-    PredictionResponse
+    PredictionResponse,
+    BatchPredictionRequest,
+    BatchPredictionResponse
 )
 
 from backend.app.services.prediction import predictor
@@ -11,7 +14,7 @@ from backend.app.services.prediction import predictor
 
 app = FastAPI(
     title="CyberGuard-AI API",
-    description="Machine Learning Based Network Intrusion Detection System",
+    description="AI-Based Network Intrusion Detection System",
     version="1.0.0"
 )
 
@@ -49,6 +52,7 @@ def health():
     }
 
 
+# Existing single-record prediction endpoint.
 @app.post(
     "/predict",
     response_model=PredictionResponse
@@ -59,6 +63,36 @@ def predict(request: PredictionRequest):
 
         result = predictor.predict(
             request.features
+        )
+
+        return result
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception as error:
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(error)
+        )
+
+
+# New multiple-record prediction endpoint.
+@app.post(
+    "/predict/batch",
+    response_model=BatchPredictionResponse
+)
+def predict_batch(request: BatchPredictionRequest):
+
+    try:
+
+        result = predictor.predict_batch(
+            request.records
         )
 
         return result

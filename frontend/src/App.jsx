@@ -32,9 +32,13 @@ function downloadCSV(history) {
     Date: item.date,
     File: item.filename,
     Prediction: item.prediction,
-    Target: item.target,
-    Confidence: item.confidence,
+    Target: item.target ?? "",
+    Confidence: item.confidence ?? "",
     Risk: item.risk_level,
+    TotalRecords: item.total_records ?? 1,
+    BENIGNCount: item.benign_count ?? (Number(item.target) === 0 ? 1 : 0),
+    ATTACKCount: item.attack_count ?? (Number(item.target) === 1 ? 1 : 0),
+    SkippedRows: item.skipped_rows ?? 0,
     Message: item.message
   }));
   downloadFile(
@@ -92,7 +96,8 @@ function ResultCard({ item }) {
 function App() {
   const [apiStatus, setApiStatus] = useState("Checking...");
   const [selectedFile, setSelectedFile] = useState(null);
-  const [features, setFeatures] = useState(null);
+  const [records, setRecords] = useState([]);
+  const [skippedRows, setSkippedRows] = useState(0);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -151,7 +156,8 @@ function App() {
     if (!file) return;
 
     setSelectedFile(file);
-    setFeatures(null);
+    setRecords([]);
+    setSkippedRows(0);
     setResult(null);
     setError("");
 
@@ -162,7 +168,6 @@ function App() {
 
     Papa.parse(file, {
       header: true,
-      preview: 1,
       skipEmptyLines: true,
       transformHeader: (header) => header.trim(),
       complete: (parsed) => {
@@ -170,68 +175,100 @@ function App() {
           setError("Unable to parse this CSV file.");
           return;
         }
+
         if (!parsed.data?.length) {
           setError("No data found in the CSV file.");
           return;
         }
 
-        const row = parsed.data[0];
-        const numericFeatures = {};
+        const validRecords = [];
+        let invalidRows = 0;
 
-        Object.entries(row).forEach(([key, value]) => {
-          if (["Label", "Target", ""].includes(key)) return;
-          if (value === null || value === undefined || String(value).trim() === "") return;
-          const number = Number(value);
-          if (Number.isFinite(number)) numericFeatures[key] = number;
+        parsed.data.forEach((row) => {
+          const numericFeatures = {};
+          let rowIsValid = true;
+
+          Object.entries(row).forEach(([key, value]) => {
+            if (["Label", "Target", ""].includes(key)) return;
+
+            if (value === null || value === undefined || String(value).trim() === "") {
+              rowIsValid = false;
+              return;
+            }
+
+            const number = Number(value);
+            if (Number.isFinite(number)) {
+              numericFeatures[key] = number;
+            } else {
+              rowIsValid = false;
+            }
+          });
+
+          if (rowIsValid && Object.keys(numericFeatures).length === 78) {
+            validRecords.push(numericFeatures);
+          } else {
+            invalidRows += 1;
+          }
         });
 
-        if (Object.keys(numericFeatures).length !== 78) {
+        setSkippedRows(invalidRows);
+
+        if (!validRecords.length) {
           setError(
-            `Expected 78 numeric features, but found ${Object.keys(numericFeatures).length}. Please upload a compatible processed CIC-IDS2017 CSV file.`
+            "No valid records found. Please upload a compatible processed CIC-IDS2017 CSV containing 78 numeric features in each row."
           );
           return;
         }
-        setFeatures(numericFeatures);
+
+        setRecords(validRecords);
       },
       error: () => setError("Unable to read the CSV file.")
     });
   };
 
   const analyzeTraffic = async () => {
-    if (!features) {
+    if (!records.length) {
       setError("Please upload a valid CSV file first.");
       return;
     }
+
     setLoading(true);
     setError("");
     setResult(null);
 
     try {
-      const response = await fetch(`${API_URL}/predict`, {
+      const response = await fetch(`${API_URL}/predict/batch`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ features })
+        body: JSON.stringify({ records })
       });
+
       const data = await response.json();
 
       if (!response.ok) {
         const detail = typeof data.detail === "string"
           ? data.detail
-          : JSON.stringify(data.detail || "Prediction failed.");
+          : JSON.stringify(data.detail || "Batch prediction failed.");
         throw new Error(detail);
       }
 
       setResult(data);
+
       const savedRecord = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         date: new Date().toLocaleString(),
         filename: selectedFile?.name || "Unknown file",
-        prediction: data.prediction,
-        target: Number(data.target),
-        confidence: data.confidence,
-        risk_level: data.risk_level,
-        message: data.message
+        prediction: "BATCH",
+        target: null,
+        confidence: null,
+        risk_level: "SUMMARY",
+        message: `Batch analysis completed for ${data.total_records} records.`,
+        total_records: data.total_records,
+        benign_count: data.benign_count,
+        attack_count: data.attack_count,
+        skipped_rows: skippedRows
       };
+
       setHistory((previous) => [savedRecord, ...previous]);
     } catch (err) {
       setError(err.message || "Unable to connect to the backend.");
@@ -256,9 +293,24 @@ function App() {
     { name: "About Project", icon: "ⓘ" }
   ];
 
-  const benignCount = history.filter((item) => Number(item.target) === 0).length;
-  const attackCount = history.filter((item) => Number(item.target) === 1).length;
-  const totalPredictions = history.length;
+  const benignCount = history.reduce(
+    (total, item) => total + (Number.isFinite(Number(item.benign_count))
+      ? Number(item.benign_count)
+      : (Number(item.target) === 0 ? 1 : 0)),
+    0
+  );
+  const attackCount = history.reduce(
+    (total, item) => total + (Number.isFinite(Number(item.attack_count))
+      ? Number(item.attack_count)
+      : (Number(item.target) === 1 ? 1 : 0)),
+    0
+  );
+  const totalPredictions = history.reduce(
+    (total, item) => total + (Number.isFinite(Number(item.total_records))
+      ? Number(item.total_records)
+      : 1),
+    0
+  );
   const benignPercentage = totalPredictions ? (benignCount / totalPredictions) * 100 : 0;
   const attackPercentage = totalPredictions ? (attackCount / totalPredictions) * 100 : 0;
   const riskCounts = {
@@ -419,8 +471,13 @@ function App() {
                       {history.slice(0, 5).map((item) => (
                         <tr key={item.id}>
                           <td>{item.date}</td><td className="filename-cell">{item.filename}</td>
-                          <td><span className={`status-pill ${Number(item.target) === 1 ? "danger" : "safe"}`}>{item.prediction}</span></td>
-                          <td>{item.confidence}%</td><td>{item.risk_level}</td>
+                          <td>
+                            {item.prediction === "BATCH"
+                              ? `Batch: ${item.benign_count} BENIGN / ${item.attack_count} ATTACK`
+                              : <span className={`status-pill ${Number(item.target) === 1 ? "danger" : "safe"}`}>{item.prediction}</span>}
+                          </td>
+                          <td>{item.prediction === "BATCH" ? `${item.total_records} records` : `${item.confidence}%`}</td>
+                          <td>{item.risk_level}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -453,16 +510,16 @@ function App() {
                     <span>▤</span>
                     <div>
                       <strong>{selectedFile.name}</strong>
-                      <small>{features ? "78 numeric features loaded successfully" : "Reading file or awaiting validation..."}</small>
+                      <small>{records.length ? `${records.length.toLocaleString()} valid records loaded · ${skippedRows.toLocaleString()} skipped` : "Reading file or awaiting validation..."}</small>
                     </div>
-                    <span className="file-check">{features ? "✓" : "…"}</span>
+                    <span className="file-check">{records.length > 0 ? "✓" : "…"}</span>
                   </div>
                 )}
 
-                <button className="primary-button analyze-button" onClick={analyzeTraffic} disabled={!features || loading || apiStatus !== "Online"}>
+                <button className="primary-button analyze-button" onClick={analyzeTraffic} disabled={!records.length || loading || apiStatus !== "Online"}>
                   {loading ? "Analyzing traffic..." : "Run Threat Detection →"}
                 </button>
-                <p className="note">This prototype analyzes the first data row of the uploaded CSV file.</p>
+                <p className="note">All valid CSV rows containing 78 numeric features are submitted for batch analysis. Invalid rows are skipped.</p>
               </div>
             </section>
 
@@ -471,11 +528,18 @@ function App() {
             {result && (
               <section className="panel">
                 <div className="panel-heading">
-                  <div><h2>Analysis Result</h2><p>The model has completed the traffic classification.</p></div>
+                  <div><h2>Batch Analysis Results</h2><p>The model has completed classification of the valid CSV records.</p></div>
                   <span className="small-tag">Analysis Complete</span>
                 </div>
-                <ResultCard item={result} />
-                <p className="saved-note">✓ This prediction has been saved to your local prediction history.</p>
+                <section className="stats history-stats">
+                  <div className="stat-card"><span>Total Records Analysed</span><h2>{result.total_records.toLocaleString()}</h2></div>
+                  <div className="stat-card"><span>BENIGN Predictions</span><h2 className="green-text">{result.benign_count.toLocaleString()}</h2></div>
+                  <div className="stat-card"><span>ATTACK Predictions</span><h2 className="red-text">{result.attack_count.toLocaleString()}</h2></div>
+                </section>
+                {skippedRows > 0 && (
+                  <p className="chart-footnote">{skippedRows.toLocaleString()} invalid or incomplete row(s) were skipped.</p>
+                )}
+                <p className="saved-note">✓ Batch summary saved to your local prediction history.</p>
                 <button className="secondary-button" onClick={() => setActivePage("Prediction History")}>View Prediction History →</button>
               </section>
             )}
@@ -508,8 +572,13 @@ function App() {
                       {history.map((item) => (
                         <tr key={item.id}>
                           <td>{item.date}</td><td className="filename-cell">{item.filename}</td>
-                          <td><span className={`status-pill ${Number(item.target) === 1 ? "danger" : "safe"}`}>{item.prediction}</span></td>
-                          <td>{item.confidence}%</td><td>{item.risk_level}</td>
+                          <td>
+                            {item.prediction === "BATCH"
+                              ? `Batch: ${item.benign_count} BENIGN / ${item.attack_count} ATTACK`
+                              : <span className={`status-pill ${Number(item.target) === 1 ? "danger" : "safe"}`}>{item.prediction}</span>}
+                          </td>
+                          <td>{item.prediction === "BATCH" ? `${item.total_records} records` : `${item.confidence}%`}</td>
+                          <td>{item.risk_level}</td>
                           <td>
                             <button className="icon-button" title="Download this result" onClick={() => downloadFile(JSON.stringify(item, null, 2), `CyberGuard-${item.prediction}-${item.id}.json`, "application/json")}>↓ JSON</button>
                           </td>
@@ -702,8 +771,8 @@ function App() {
             <section className="panel limitation-panel">
               <h2>Current System Scope</h2>
               <p>
-                This version analyzes uploaded CSV network-flow records and processes the first
-                row of each file. It does not capture live packets or automatically block network attacks.
+                This version analyzes all valid rows in uploaded CSV network-flow files using batch prediction.
+                It does not yet capture live packets or automatically block network attacks.
               </p>
             </section>
           </>
