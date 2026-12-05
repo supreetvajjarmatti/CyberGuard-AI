@@ -24,7 +24,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
-        "http://127.0.0.1:5173"
+        "http://127.0.0.1:5173",
+        "http://10.30.94.53:5173"
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -32,6 +33,7 @@ app.add_middleware(
 )
 
 
+# Home endpoint
 @app.get("/")
 def home():
 
@@ -42,6 +44,7 @@ def home():
     }
 
 
+# Health check endpoint
 @app.get("/health")
 def health():
 
@@ -52,7 +55,7 @@ def health():
     }
 
 
-# Existing single-record prediction endpoint.
+# Single-record prediction endpoint
 @app.post(
     "/predict",
     response_model=PredictionResponse
@@ -82,7 +85,7 @@ def predict(request: PredictionRequest):
         )
 
 
-# New multiple-record prediction endpoint.
+# Batch prediction endpoint
 @app.post(
     "/predict/batch",
     response_model=BatchPredictionResponse

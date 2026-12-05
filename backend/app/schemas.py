@@ -29,4 +29,3 @@ class BatchPredictionResponse(BaseModel):
     total_records: int
     benign_count: int
     attack_count: int
-    predictions: List[PredictionResponse]
