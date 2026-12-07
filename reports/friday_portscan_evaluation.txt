@@ -1,0 +1,33 @@
+CYBERGUARD-AI: FRIDAY PORTSCAN EVALUATION
+==================================================
+Dataset: Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX_cleaned.csv
+Total original records: 286467
+Valid records evaluated: 286096
+Skipped records: 371
+
+PREDICTION DISTRIBUTION
+BENIGN predictions: 127110
+ATTACK predictions: 158986
+
+EVALUATION METRICS
+Accuracy:  99.90%
+Precision: 99.85%
+Recall:    99.97%
+F1-score:  99.91%
+ROC-AUC:   1.0000
+
+CONFUSION MATRIX
+Rows = Actual, Columns = Predicted
+                 Predicted BENIGN  Predicted ATTACK
+Actual BENIGN             127061               231
+Actual ATTACK                 49            158755
+
+CLASSIFICATION REPORT
+              precision    recall  f1-score   support
+
+      BENIGN       1.00      1.00      1.00    127292
+      ATTACK       1.00      1.00      1.00    158804
+
+    accuracy                           1.00    286096
+   macro avg       1.00      1.00      1.00    286096
+weighted avg       1.00      1.00      1.00    286096
