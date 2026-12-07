@@ -1,0 +1,212 @@
+{
+    "experiment": "Experiment B",
+    "evaluation": "Group-aware training-validation",
+    "split_method": "StratifiedGroupKFold",
+    "test_dataset_used": false,
+    "training_records": 159712,
+    "validation_records": 39928,
+    "feature_count": 78,
+    "exact_duplicate_overlap": 0,
+    "models": [
+        {
+            "model": "Logistic_Regression",
+            "strategy": "Baseline",
+            "accuracy": 0.9156732117812062,
+            "precision": 0.8846648057069432,
+            "recall": 0.963145200192957,
+            "f1_score": 0.9222383888773413,
+            "roc_auc": 0.9689105413627715,
+            "confusion_matrix": [
+                [
+                    16595,
+                    2603
+                ],
+                [
+                    764,
+                    19966
+                ]
+            ],
+            "training_seconds": 11.0
+        },
+        {
+            "model": "Logistic_Regression",
+            "strategy": "Family_Weighted",
+            "accuracy": 0.8829142456421559,
+            "precision": 0.8748540742470231,
+            "recall": 0.9037626628075254,
+            "f1_score": 0.8890734369438842,
+            "roc_auc": 0.9483168860500473,
+            "confusion_matrix": [
+                [
+                    16518,
+                    2680
+                ],
+                [
+                    1995,
+                    18735
+                ]
+            ],
+            "training_seconds": 16.29
+        },
+        {
+            "model": "Decision_Tree",
+            "strategy": "Baseline",
+            "accuracy": 0.9976708074534162,
+            "precision": 0.9978289188015632,
+            "recall": 0.997684515195369,
+            "f1_score": 0.997756711773645,
+            "roc_auc": 0.9983709623736232,
+            "confusion_matrix": [
+                [
+                    19153,
+                    45
+                ],
+                [
+                    48,
+                    20682
+                ]
+            ],
+            "training_seconds": 10.6
+        },
+        {
+            "model": "Decision_Tree",
+            "strategy": "Family_Weighted",
+            "accuracy": 0.9980965738328992,
+            "precision": 0.9980708015819427,
+            "recall": 0.9982633863965268,
+            "f1_score": 0.9981670846999807,
+            "roc_auc": 0.9988490620530649,
+            "confusion_matrix": [
+                [
+                    19158,
+                    40
+                ],
+                [
+                    36,
+                    20694
+                ]
+            ],
+            "training_seconds": 8.02
+        },
+        {
+            "model": "Random_Forest",
+            "strategy": "Baseline",
+            "accuracy": 0.9986976557804047,
+            "precision": 0.9989864864864865,
+            "recall": 0.9985045827303425,
+            "f1_score": 0.998745476477684,
+            "roc_auc": 0.9998658067423108,
+            "confusion_matrix": [
+                [
+                    19177,
+                    21
+                ],
+                [
+                    31,
+                    20699
+                ]
+            ],
+            "training_seconds": 29.8
+        },
+        {
+            "model": "Random_Forest",
+            "strategy": "Family_Weighted",
+            "accuracy": 0.9986976557804047,
+            "precision": 0.9989864864864865,
+            "recall": 0.9985045827303425,
+            "f1_score": 0.998745476477684,
+            "roc_auc": 0.9998645667132375,
+            "confusion_matrix": [
+                [
+                    19177,
+                    21
+                ],
+                [
+                    31,
+                    20699
+                ]
+            ],
+            "training_seconds": 25.25
+        },
+        {
+            "model": "XGBoost",
+            "strategy": "Baseline",
+            "accuracy": 0.9992236024844721,
+            "precision": 0.9987951226565136,
+            "recall": 0.9997105643994211,
+            "f1_score": 0.9992526338629186,
+            "roc_auc": 0.9999426747248705,
+            "confusion_matrix": [
+                [
+                    19173,
+                    25
+                ],
+                [
+                    6,
+                    20724
+                ]
+            ],
+            "training_seconds": 12.11
+        },
+        {
+            "model": "XGBoost",
+            "strategy": "Family_Weighted",
+            "accuracy": 0.9992486475656182,
+            "precision": 0.9988432620011567,
+            "recall": 0.9997105643994211,
+            "f1_score": 0.9992767250108491,
+            "roc_auc": 0.9999553363388523,
+            "confusion_matrix": [
+                [
+                    19174,
+                    24
+                ],
+                [
+                    6,
+                    20724
+                ]
+            ],
+            "training_seconds": 16.16
+        },
+        {
+            "model": "ANN_MLP",
+            "strategy": "Baseline",
+            "accuracy": 0.9824433981166099,
+            "precision": 0.9734764313744031,
+            "recall": 0.9932465026531597,
+            "f1_score": 0.9832620997588405,
+            "roc_auc": 0.9980285924823232,
+            "confusion_matrix": [
+                [
+                    18637,
+                    561
+                ],
+                [
+                    140,
+                    20590
+                ]
+            ],
+            "training_seconds": 42.78
+        },
+        {
+            "model": "ANN_MLP",
+            "strategy": "Family_Weighted",
+            "accuracy": 0.9606541775195352,
+            "precision": 0.9667235079171742,
+            "recall": 0.9571635311143271,
+            "f1_score": 0.9619197673009332,
+            "roc_auc": 0.9936155915903564,
+            "confusion_matrix": [
+                [
+                    18515,
+                    683
+                ],
+                [
+                    888,
+                    19842
+                ]
+            ],
+            "training_seconds": 17.9
+        }
+    ]
+}

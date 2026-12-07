@@ -1,0 +1,360 @@
+[
+    {
+        "file": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX_cleaned.csv",
+        "rows": 225745,
+        "labels": {
+            "DDoS": 128027,
+            "BENIGN": 97718
+        },
+        "pairs": {
+            "Fwd PSH Flags == SYN Flag Count": {
+                "equal": 225745,
+                "different": 0,
+                "missing": 0
+            },
+            "Fwd URG Flags == CWE Flag Count": {
+                "equal": 225745,
+                "different": 0,
+                "missing": 0
+            },
+            "RST Flag Count == ECE Flag Count": {
+                "equal": 225745,
+                "different": 0,
+                "missing": 0
+            },
+            "Fwd Header Length == Fwd Header Length.1": {
+                "equal": 225745,
+                "different": 0,
+                "missing": 0
+            }
+        },
+        "headers": {
+            "Fwd Header Length": {
+                "negative": 0,
+                "missing": 0,
+                "minimum": 0.0,
+                "maximum": 39396.0
+            },
+            "Fwd Header Length.1": {
+                "negative": 0,
+                "missing": 0,
+                "minimum": 0.0,
+                "maximum": 39396.0
+            }
+        }
+    },
+    {
+        "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX_cleaned.csv",
+        "rows": 286467,
+        "labels": {
+            "BENIGN": 127537,
+            "PortScan": 158930
+        },
+        "pairs": {
+            "Fwd PSH Flags == SYN Flag Count": {
+                "equal": 286467,
+                "different": 0,
+                "missing": 0
+            },
+            "Fwd URG Flags == CWE Flag Count": {
+                "equal": 286467,
+                "different": 0,
+                "missing": 0
+            },
+            "RST Flag Count == ECE Flag Count": {
+                "equal": 286467,
+                "different": 0,
+                "missing": 0
+            },
+            "Fwd Header Length == Fwd Header Length.1": {
+                "equal": 286467,
+                "different": 0,
+                "missing": 0
+            }
+        },
+        "headers": {
+            "Fwd Header Length": {
+                "negative": 0,
+                "missing": 0,
+                "minimum": 0.0,
+                "maximum": 79632.0
+            },
+            "Fwd Header Length.1": {
+                "negative": 0,
+                "missing": 0,
+                "minimum": 0.0,
+                "maximum": 79632.0
+            }
+        }
+    },
+    {
+        "file": "Friday-WorkingHours-Morning.pcap_ISCX_cleaned.csv",
+        "rows": 191033,
+        "labels": {
+            "BENIGN": 189067,
+            "Bot": 1966
+        },
+        "pairs": {
+            "Fwd PSH Flags == SYN Flag Count": {
+                "equal": 191033,
+                "different": 0,
+                "missing": 0
+            },
+            "Fwd URG Flags == CWE Flag Count": {
+                "equal": 191033,
+                "different": 0,
+                "missing": 0
+            },
+            "RST Flag Count == ECE Flag Count": {
+                "equal": 191033,
+                "different": 0,
+                "missing": 0
+            },
+            "Fwd Header Length == Fwd Header Length.1": {
+                "equal": 191033,
+                "different": 0,
+                "missing": 0
+            }
+        },
+        "headers": {
+            "Fwd Header Length": {
+                "negative": 0,
+                "missing": 0,
+                "minimum": 0.0,
+                "maximum": 4369484.0
+            },
+            "Fwd Header Length.1": {
+                "negative": 0,
+                "missing": 0,
+                "minimum": 0.0,
+                "maximum": 4369484.0
+            }
+        }
+    },
+    {
+        "file": "Monday-WorkingHours.pcap_ISCX_cleaned.csv",
+        "rows": 529918,
+        "labels": {
+            "BENIGN": 529918
+        },
+        "pairs": {
+            "Fwd PSH Flags == SYN Flag Count": {
+                "equal": 529918,
+                "different": 0,
+                "missing": 0
+            },
+            "Fwd URG Flags == CWE Flag Count": {
+                "equal": 529918,
+                "different": 0,
+                "missing": 0
+            },
+            "RST Flag Count == ECE Flag Count": {
+                "equal": 529917,
+                "different": 1,
+                "missing": 0
+            },
+            "Fwd Header Length == Fwd Header Length.1": {
+                "equal": 529918,
+                "different": 0,
+                "missing": 0
+            }
+        },
+        "headers": {
+            "Fwd Header Length": {
+                "negative": 23,
+                "missing": 0,
+                "minimum": -1929349973.0,
+                "maximum": 4644908.0
+            },
+            "Fwd Header Length.1": {
+                "negative": 23,
+                "missing": 0,
+                "minimum": -1929349973.0,
+                "maximum": 4644908.0
+            }
+        }
+    },
+    {
+        "file": "Tuesday-WorkingHours.pcap_ISCX_cleaned.csv",
+        "rows": 445909,
+        "labels": {
+            "BENIGN": 432074,
+            "FTP-Patator": 7938,
+            "SSH-Patator": 5897
+        },
+        "pairs": {
+            "Fwd PSH Flags == SYN Flag Count": {
+                "equal": 445909,
+                "different": 0,
+                "missing": 0
+            },
+            "Fwd URG Flags == CWE Flag Count": {
+                "equal": 445909,
+                "different": 0,
+                "missing": 0
+            },
+            "RST Flag Count == ECE Flag Count": {
+                "equal": 445908,
+                "different": 1,
+                "missing": 0
+            },
+            "Fwd Header Length == Fwd Header Length.1": {
+                "equal": 445909,
+                "different": 0,
+                "missing": 0
+            }
+        },
+        "headers": {
+            "Fwd Header Length": {
+                "negative": 11,
+                "missing": 0,
+                "minimum": -32212234632.0,
+                "maximum": 4225596.0
+            },
+            "Fwd Header Length.1": {
+                "negative": 11,
+                "missing": 0,
+                "minimum": -32212234632.0,
+                "maximum": 4225596.0
+            }
+        }
+    },
+    {
+        "file": "Wednesday-workingHours.pcap_ISCX_cleaned.csv",
+        "rows": 692703,
+        "labels": {
+            "BENIGN": 440031,
+            "DoS Hulk": 231073,
+            "DoS slowloris": 5796,
+            "DoS Slowhttptest": 5499,
+            "DoS GoldenEye": 10293,
+            "Heartbleed": 11
+        },
+        "pairs": {
+            "Fwd PSH Flags == SYN Flag Count": {
+                "equal": 692703,
+                "different": 0,
+                "missing": 0
+            },
+            "Fwd URG Flags == CWE Flag Count": {
+                "equal": 692703,
+                "different": 0,
+                "missing": 0
+            },
+            "RST Flag Count == ECE Flag Count": {
+                "equal": 692702,
+                "different": 1,
+                "missing": 0
+            },
+            "Fwd Header Length == Fwd Header Length.1": {
+                "equal": 692703,
+                "different": 0,
+                "missing": 0
+            }
+        },
+        "headers": {
+            "Fwd Header Length": {
+                "negative": 1,
+                "missing": 0,
+                "minimum": -11.0,
+                "maximum": 4290372.0
+            },
+            "Fwd Header Length.1": {
+                "negative": 1,
+                "missing": 0,
+                "minimum": -11.0,
+                "maximum": 4290372.0
+            }
+        }
+    },
+    {
+        "file": "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX_cleaned.csv",
+        "rows": 288602,
+        "labels": {
+            "BENIGN": 288566,
+            "Infiltration": 36
+        },
+        "pairs": {
+            "Fwd PSH Flags == SYN Flag Count": {
+                "equal": 288602,
+                "different": 0,
+                "missing": 0
+            },
+            "Fwd URG Flags == CWE Flag Count": {
+                "equal": 288602,
+                "different": 0,
+                "missing": 0
+            },
+            "RST Flag Count == ECE Flag Count": {
+                "equal": 288602,
+                "different": 0,
+                "missing": 0
+            },
+            "Fwd Header Length == Fwd Header Length.1": {
+                "equal": 288602,
+                "different": 0,
+                "missing": 0
+            }
+        },
+        "headers": {
+            "Fwd Header Length": {
+                "negative": 0,
+                "missing": 0,
+                "minimum": 0.0,
+                "maximum": 742984.0
+            },
+            "Fwd Header Length.1": {
+                "negative": 0,
+                "missing": 0,
+                "minimum": 0.0,
+                "maximum": 742984.0
+            }
+        }
+    },
+    {
+        "file": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX_cleaned.csv",
+        "rows": 170366,
+        "labels": {
+            "BENIGN": 168186,
+            "Web Attack \ufffd Brute Force": 1507,
+            "Web Attack \ufffd XSS": 652,
+            "Web Attack \ufffd Sql Injection": 21
+        },
+        "pairs": {
+            "Fwd PSH Flags == SYN Flag Count": {
+                "equal": 170366,
+                "different": 0,
+                "missing": 0
+            },
+            "Fwd URG Flags == CWE Flag Count": {
+                "equal": 170366,
+                "different": 0,
+                "missing": 0
+            },
+            "RST Flag Count == ECE Flag Count": {
+                "equal": 170366,
+                "different": 0,
+                "missing": 0
+            },
+            "Fwd Header Length == Fwd Header Length.1": {
+                "equal": 170366,
+                "different": 0,
+                "missing": 0
+            }
+        },
+        "headers": {
+            "Fwd Header Length": {
+                "negative": 0,
+                "missing": 0,
+                "minimum": 0.0,
+                "maximum": 4173072.0
+            },
+            "Fwd Header Length.1": {
+                "negative": 0,
+                "missing": 0,
+                "minimum": 0.0,
+                "maximum": 4173072.0
+            }
+        }
+    }
+]

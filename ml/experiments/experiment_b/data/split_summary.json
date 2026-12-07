@@ -1,0 +1,41 @@
+{
+    "random_seed": 42,
+    "test_size": 0.2,
+    "stratified_by": "Label",
+    "training_records": 199692,
+    "testing_records": 49924,
+    "training_category_counts": {
+        "BENIGN": 96000,
+        "DoS Hulk": 24000,
+        "PortScan": 24000,
+        "DDoS": 24000,
+        "DoS GoldenEye": 8234,
+        "FTP-Patator": 6350,
+        "SSH-Patator": 4717,
+        "DoS slowloris": 4637,
+        "DoS Slowhttptest": 4399,
+        "Bot": 1573,
+        "Web Attack � Brute Force": 1205,
+        "Web Attack � XSS": 522,
+        "Infiltration": 29,
+        "Web Attack � Sql Injection": 17,
+        "Heartbleed": 9
+    },
+    "testing_category_counts": {
+        "BENIGN": 24000,
+        "DoS Hulk": 6000,
+        "DDoS": 6000,
+        "PortScan": 6000,
+        "DoS GoldenEye": 2059,
+        "FTP-Patator": 1588,
+        "SSH-Patator": 1180,
+        "DoS slowloris": 1159,
+        "DoS Slowhttptest": 1100,
+        "Bot": 393,
+        "Web Attack � Brute Force": 302,
+        "Web Attack � XSS": 130,
+        "Infiltration": 7,
+        "Web Attack � Sql Injection": 4,
+        "Heartbleed": 2
+    }
+}

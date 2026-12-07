@@ -1,0 +1,22 @@
+{
+    "experiment": "Experiment B - Group-aware validation",
+    "original_records": 199692,
+    "conflicting_groups_removed": 9,
+    "conflicting_records_removed": 52,
+    "remaining_records": 199640,
+    "training_records": 159712,
+    "validation_records": 39928,
+    "training_percentage": 80.0,
+    "validation_percentage": 20.0,
+    "shared_feature_groups": 0,
+    "training_target_distribution": {
+        "1": 82919,
+        "0": 76793
+    },
+    "validation_target_distribution": {
+        "1": 20730,
+        "0": 19198
+    },
+    "feature_count": 78,
+    "random_state": 42
+}

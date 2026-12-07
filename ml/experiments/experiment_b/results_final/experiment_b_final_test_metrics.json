@@ -1,0 +1,41 @@
+{
+    "project": "CyberGuard-AI: AI-Based Network Intrusion Detection System",
+    "experiment": "Experiment B - Final Test Evaluation",
+    "selected_model": "XGBoost Baseline",
+    "model_file": "xgboost_baseline.joblib",
+    "evaluation_type": "Reserved group-aware final test",
+    "test_dataset_used_for_training": false,
+    "test_dataset_used_for_model_selection": false,
+    "test_records": 49909,
+    "feature_count": 78,
+    "exact_duplicate_overlap": {
+        "training_validation": 0,
+        "training_test": 0,
+        "validation_test": 0
+    },
+    "metrics": {
+        "accuracy": 0.9992786872107235,
+        "precision": 0.99907421694183,
+        "recall": 0.9995368941031183,
+        "f1_score": 0.9993055019677444,
+        "roc_auc": 0.9999737821953997,
+        "specificity": 0.998999874984373,
+        "false_positive_rate": 0.0010001250156269534
+    },
+    "confusion_matrix": [
+        [
+            23973,
+            24
+        ],
+        [
+            12,
+            25900
+        ]
+    ],
+    "confusion_matrix_counts": {
+        "true_negative": 23973,
+        "false_positive": 24,
+        "false_negative": 12,
+        "true_positive": 25900
+    }
+}

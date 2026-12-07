@@ -1,0 +1,224 @@
+{
+    "project": "CyberGuard-AI: AI-Based Network Intrusion Detection System",
+    "experiment": "Experiment B - Final Group-Aware Evaluation",
+    "evaluation_method": "StratifiedGroupKFold-based training and validation",
+    "training_dataset": "D:\\CyberGuard-AI\\ml\\experiments\\experiment_b\\data\\train_final.csv.gz",
+    "validation_dataset": "D:\\CyberGuard-AI\\ml\\experiments\\experiment_b\\data\\validation_final.csv.gz",
+    "test_dataset_used": false,
+    "training_records": 159707,
+    "validation_records": 39927,
+    "feature_count": 78,
+    "training_attack_categories": 15,
+    "validation_attack_categories": 15,
+    "exact_duplicate_overlap": 0,
+    "training_target_distribution": {
+        "0": 76791,
+        "1": 82916
+    },
+    "validation_target_distribution": {
+        "0": 19198,
+        "1": 20729
+    },
+    "models": [
+        {
+            "accuracy": 0.9147193628371778,
+            "precision": 0.8827662395050817,
+            "recall": 0.9637223213854986,
+            "f1_score": 0.9214695910883554,
+            "roc_auc": 0.9679459812352512,
+            "confusion_matrix": [
+                [
+                    16545,
+                    2653
+                ],
+                [
+                    752,
+                    19977
+                ]
+            ],
+            "model": "Logistic_Regression",
+            "strategy": "Baseline",
+            "training_seconds": 13.78
+        },
+        {
+            "accuracy": 0.8754727377463871,
+            "precision": 0.8583579713440983,
+            "recall": 0.9103671185295962,
+            "f1_score": 0.8835978835978836,
+            "roc_auc": 0.9464565800451046,
+            "confusion_matrix": [
+                [
+                    16084,
+                    3114
+                ],
+                [
+                    1858,
+                    18871
+                ]
+            ],
+            "model": "Logistic_Regression",
+            "strategy": "Family_Weighted",
+            "training_seconds": 17.11
+        },
+        {
+            "accuracy": 0.9972700177824529,
+            "precision": 0.9981157599768093,
+            "recall": 0.9966230884268417,
+            "f1_score": 0.9973688657155961,
+            "roc_auc": 0.99835661836649,
+            "confusion_matrix": [
+                [
+                    19159,
+                    39
+                ],
+                [
+                    70,
+                    20659
+                ]
+            ],
+            "model": "Decision_Tree",
+            "strategy": "Baseline",
+            "training_seconds": 14.46
+        },
+        {
+            "accuracy": 0.9977959776592281,
+            "precision": 0.9983100767707981,
+            "recall": 0.9974431955231801,
+            "f1_score": 0.9978764478764479,
+            "roc_auc": 0.998611022540313,
+            "confusion_matrix": [
+                [
+                    19163,
+                    35
+                ],
+                [
+                    53,
+                    20676
+                ]
+            ],
+            "model": "Decision_Tree",
+            "strategy": "Family_Weighted",
+            "training_seconds": 11.42
+        },
+        {
+            "accuracy": 0.9985723946201819,
+            "precision": 0.998793552745874,
+            "recall": 0.9984562689951276,
+            "f1_score": 0.9986248823912571,
+            "roc_auc": 0.9998615925100459,
+            "confusion_matrix": [
+                [
+                    19173,
+                    25
+                ],
+                [
+                    32,
+                    20697
+                ]
+            ],
+            "model": "Random_Forest",
+            "strategy": "Baseline",
+            "training_seconds": 29.38
+        },
+        {
+            "accuracy": 0.9979462519097353,
+            "precision": 0.9985512145651229,
+            "recall": 0.9974914371170823,
+            "f1_score": 0.9980210445023651,
+            "roc_auc": 0.9998423931195776,
+            "confusion_matrix": [
+                [
+                    19168,
+                    30
+                ],
+                [
+                    52,
+                    20677
+                ]
+            ],
+            "model": "Random_Forest",
+            "strategy": "Family_Weighted",
+            "training_seconds": 27.57
+        },
+        {
+            "accuracy": 0.9991985373306284,
+            "precision": 0.9987469275627741,
+            "recall": 0.9997105504365864,
+            "f1_score": 0.999228506678239,
+            "roc_auc": 0.999956505169869,
+            "confusion_matrix": [
+                [
+                    19172,
+                    26
+                ],
+                [
+                    6,
+                    20723
+                ]
+            ],
+            "model": "XGBoost",
+            "strategy": "Baseline",
+            "training_seconds": 15.53
+        },
+        {
+            "accuracy": 0.9990232173717034,
+            "precision": 0.9986022749180644,
+            "recall": 0.9995175840609773,
+            "f1_score": 0.9990597198447332,
+            "roc_auc": 0.9999390471808267,
+            "confusion_matrix": [
+                [
+                    19169,
+                    29
+                ],
+                [
+                    10,
+                    20719
+                ]
+            ],
+            "model": "XGBoost",
+            "strategy": "Family_Weighted",
+            "training_seconds": 15.73
+        },
+        {
+            "accuracy": 0.9808149873519173,
+            "precision": 0.9720947831433572,
+            "recall": 0.9915094794732018,
+            "f1_score": 0.9817061520825373,
+            "roc_auc": 0.9976417404141793,
+            "confusion_matrix": [
+                [
+                    18608,
+                    590
+                ],
+                [
+                    176,
+                    20553
+                ]
+            ],
+            "model": "ANN_MLP",
+            "strategy": "Baseline",
+            "training_seconds": 45.52
+        },
+        {
+            "accuracy": 0.9642347283792922,
+            "precision": 0.9724847001223991,
+            "recall": 0.9582227796806406,
+            "f1_score": 0.9653010642950868,
+            "roc_auc": 0.9956202623358678,
+            "confusion_matrix": [
+                [
+                    18636,
+                    562
+                ],
+                [
+                    866,
+                    19863
+                ]
+            ],
+            "model": "ANN_MLP",
+            "strategy": "Family_Weighted",
+            "training_seconds": 50.64
+        }
+    ]
+}

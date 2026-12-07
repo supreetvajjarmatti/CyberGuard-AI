@@ -1,0 +1,141 @@
+model,strategy,attack_category,validation_records,detected_as_attack,attack_detection_recall
+Logistic_Regression,Baseline,Bot,314,195,0.6210191082802548
+Logistic_Regression,Baseline,DDoS,4800,4799,0.9997916666666666
+Logistic_Regression,Baseline,DoS GoldenEye,1647,1535,0.9319975713418336
+Logistic_Regression,Baseline,DoS Hulk,4792,4622,0.9645242070116862
+Logistic_Regression,Baseline,DoS Slowhttptest,880,829,0.9420454545454545
+Logistic_Regression,Baseline,DoS slowloris,927,875,0.9439050701186623
+Logistic_Regression,Baseline,FTP-Patator,1270,1270,1.0
+Logistic_Regression,Baseline,Heartbleed,2,2,1.0
+Logistic_Regression,Baseline,Infiltration,6,3,0.5
+Logistic_Regression,Baseline,PortScan,4798,4590,0.9566486035848271
+Logistic_Regression,Baseline,SSH-Patator,943,935,0.9915164369034994
+Logistic_Regression,Baseline,Web Attack � Brute Force,241,218,0.9045643153526971
+Logistic_Regression,Baseline,Web Attack � Sql Injection,4,2,0.5
+Logistic_Regression,Baseline,Web Attack � XSS,105,102,0.9714285714285714
+Logistic_Regression,Family_Weighted,Bot,314,229,0.7292993630573248
+Logistic_Regression,Family_Weighted,DDoS,4800,4669,0.9727083333333333
+Logistic_Regression,Family_Weighted,DoS GoldenEye,1647,1625,0.986642380085003
+Logistic_Regression,Family_Weighted,DoS Hulk,4792,3629,0.7573038397328882
+Logistic_Regression,Family_Weighted,DoS Slowhttptest,880,877,0.9965909090909091
+Logistic_Regression,Family_Weighted,DoS slowloris,927,926,0.9989212513484358
+Logistic_Regression,Family_Weighted,FTP-Patator,1270,1270,1.0
+Logistic_Regression,Family_Weighted,Heartbleed,2,2,1.0
+Logistic_Regression,Family_Weighted,Infiltration,6,5,0.8333333333333334
+Logistic_Regression,Family_Weighted,PortScan,4798,4355,0.9076698624426844
+Logistic_Regression,Family_Weighted,SSH-Patator,943,943,1.0
+Logistic_Regression,Family_Weighted,Web Attack � Brute Force,241,233,0.966804979253112
+Logistic_Regression,Family_Weighted,Web Attack � Sql Injection,4,4,1.0
+Logistic_Regression,Family_Weighted,Web Attack � XSS,105,104,0.9904761904761905
+Decision_Tree,Baseline,Bot,314,292,0.9299363057324841
+Decision_Tree,Baseline,DDoS,4800,4796,0.9991666666666666
+Decision_Tree,Baseline,DoS GoldenEye,1647,1645,0.9987856709168185
+Decision_Tree,Baseline,DoS Hulk,4792,4774,0.9962437395659433
+Decision_Tree,Baseline,DoS Slowhttptest,880,874,0.9931818181818182
+Decision_Tree,Baseline,DoS slowloris,927,926,0.9989212513484358
+Decision_Tree,Baseline,FTP-Patator,1270,1269,0.9992125984251968
+Decision_Tree,Baseline,Heartbleed,2,2,1.0
+Decision_Tree,Baseline,Infiltration,6,4,0.6666666666666666
+Decision_Tree,Baseline,PortScan,4798,4791,0.9985410587744894
+Decision_Tree,Baseline,SSH-Patator,943,943,1.0
+Decision_Tree,Baseline,Web Attack � Brute Force,241,236,0.979253112033195
+Decision_Tree,Baseline,Web Attack � Sql Injection,4,2,0.5
+Decision_Tree,Baseline,Web Attack � XSS,105,105,1.0
+Decision_Tree,Family_Weighted,Bot,314,306,0.9745222929936306
+Decision_Tree,Family_Weighted,DDoS,4800,4797,0.999375
+Decision_Tree,Family_Weighted,DoS GoldenEye,1647,1642,0.9969641772920461
+Decision_Tree,Family_Weighted,DoS Hulk,4792,4775,0.9964524207011686
+Decision_Tree,Family_Weighted,DoS Slowhttptest,880,879,0.9988636363636364
+Decision_Tree,Family_Weighted,DoS slowloris,927,926,0.9989212513484358
+Decision_Tree,Family_Weighted,FTP-Patator,1270,1269,0.9992125984251968
+Decision_Tree,Family_Weighted,Heartbleed,2,2,1.0
+Decision_Tree,Family_Weighted,Infiltration,6,5,0.8333333333333334
+Decision_Tree,Family_Weighted,PortScan,4798,4782,0.9966652771988328
+Decision_Tree,Family_Weighted,SSH-Patator,943,943,1.0
+Decision_Tree,Family_Weighted,Web Attack � Brute Force,241,241,1.0
+Decision_Tree,Family_Weighted,Web Attack � Sql Injection,4,4,1.0
+Decision_Tree,Family_Weighted,Web Attack � XSS,105,105,1.0
+Random_Forest,Baseline,Bot,314,301,0.9585987261146497
+Random_Forest,Baseline,DDoS,4800,4799,0.9997916666666666
+Random_Forest,Baseline,DoS GoldenEye,1647,1646,0.9993928354584092
+Random_Forest,Baseline,DoS Hulk,4792,4785,0.9985392320534223
+Random_Forest,Baseline,DoS Slowhttptest,880,877,0.9965909090909091
+Random_Forest,Baseline,DoS slowloris,927,926,0.9989212513484358
+Random_Forest,Baseline,FTP-Patator,1270,1270,1.0
+Random_Forest,Baseline,Heartbleed,2,2,1.0
+Random_Forest,Baseline,Infiltration,6,4,0.6666666666666666
+Random_Forest,Baseline,PortScan,4798,4797,0.9997915798249271
+Random_Forest,Baseline,SSH-Patator,943,943,1.0
+Random_Forest,Baseline,Web Attack � Brute Force,241,239,0.991701244813278
+Random_Forest,Baseline,Web Attack � Sql Injection,4,4,1.0
+Random_Forest,Baseline,Web Attack � XSS,105,104,0.9904761904761905
+Random_Forest,Family_Weighted,Bot,314,303,0.964968152866242
+Random_Forest,Family_Weighted,DDoS,4800,4795,0.9989583333333333
+Random_Forest,Family_Weighted,DoS GoldenEye,1647,1645,0.9987856709168185
+Random_Forest,Family_Weighted,DoS Hulk,4792,4767,0.9947829716193656
+Random_Forest,Family_Weighted,DoS Slowhttptest,880,878,0.9977272727272727
+Random_Forest,Family_Weighted,DoS slowloris,927,926,0.9989212513484358
+Random_Forest,Family_Weighted,FTP-Patator,1270,1270,1.0
+Random_Forest,Family_Weighted,Heartbleed,2,2,1.0
+Random_Forest,Family_Weighted,Infiltration,6,4,0.6666666666666666
+Random_Forest,Family_Weighted,PortScan,4798,4794,0.9991663192997082
+Random_Forest,Family_Weighted,SSH-Patator,943,943,1.0
+Random_Forest,Family_Weighted,Web Attack � Brute Force,241,241,1.0
+Random_Forest,Family_Weighted,Web Attack � Sql Injection,4,4,1.0
+Random_Forest,Family_Weighted,Web Attack � XSS,105,105,1.0
+XGBoost,Baseline,Bot,314,312,0.9936305732484076
+XGBoost,Baseline,DDoS,4800,4800,1.0
+XGBoost,Baseline,DoS GoldenEye,1647,1647,1.0
+XGBoost,Baseline,DoS Hulk,4792,4792,1.0
+XGBoost,Baseline,DoS Slowhttptest,880,879,0.9988636363636364
+XGBoost,Baseline,DoS slowloris,927,926,0.9989212513484358
+XGBoost,Baseline,FTP-Patator,1270,1270,1.0
+XGBoost,Baseline,Heartbleed,2,2,1.0
+XGBoost,Baseline,Infiltration,6,4,0.6666666666666666
+XGBoost,Baseline,PortScan,4798,4798,1.0
+XGBoost,Baseline,SSH-Patator,943,943,1.0
+XGBoost,Baseline,Web Attack � Brute Force,241,241,1.0
+XGBoost,Baseline,Web Attack � Sql Injection,4,4,1.0
+XGBoost,Baseline,Web Attack � XSS,105,105,1.0
+XGBoost,Family_Weighted,Bot,314,312,0.9936305732484076
+XGBoost,Family_Weighted,DDoS,4800,4798,0.9995833333333334
+XGBoost,Family_Weighted,DoS GoldenEye,1647,1647,1.0
+XGBoost,Family_Weighted,DoS Hulk,4792,4790,0.9995826377295493
+XGBoost,Family_Weighted,DoS Slowhttptest,880,880,1.0
+XGBoost,Family_Weighted,DoS slowloris,927,927,1.0
+XGBoost,Family_Weighted,FTP-Patator,1270,1269,0.9992125984251968
+XGBoost,Family_Weighted,Heartbleed,2,2,1.0
+XGBoost,Family_Weighted,Infiltration,6,5,0.8333333333333334
+XGBoost,Family_Weighted,PortScan,4798,4796,0.9995831596498541
+XGBoost,Family_Weighted,SSH-Patator,943,943,1.0
+XGBoost,Family_Weighted,Web Attack � Brute Force,241,241,1.0
+XGBoost,Family_Weighted,Web Attack � Sql Injection,4,4,1.0
+XGBoost,Family_Weighted,Web Attack � XSS,105,105,1.0
+ANN_MLP,Baseline,Bot,314,215,0.6847133757961783
+ANN_MLP,Baseline,DDoS,4800,4767,0.993125
+ANN_MLP,Baseline,DoS GoldenEye,1647,1647,1.0
+ANN_MLP,Baseline,DoS Hulk,4792,4772,0.9958263772954925
+ANN_MLP,Baseline,DoS Slowhttptest,880,875,0.9943181818181818
+ANN_MLP,Baseline,DoS slowloris,927,922,0.9946062567421791
+ANN_MLP,Baseline,FTP-Patator,1270,1270,1.0
+ANN_MLP,Baseline,Heartbleed,2,2,1.0
+ANN_MLP,Baseline,Infiltration,6,3,0.5
+ANN_MLP,Baseline,PortScan,4798,4792,0.9987494789495623
+ANN_MLP,Baseline,SSH-Patator,943,941,0.9978791092258749
+ANN_MLP,Baseline,Web Attack � Brute Force,241,239,0.991701244813278
+ANN_MLP,Baseline,Web Attack � Sql Injection,4,4,1.0
+ANN_MLP,Baseline,Web Attack � XSS,105,104,0.9904761904761905
+ANN_MLP,Family_Weighted,Bot,314,299,0.9522292993630573
+ANN_MLP,Family_Weighted,DDoS,4800,4685,0.9760416666666667
+ANN_MLP,Family_Weighted,DoS GoldenEye,1647,1619,0.9829993928354585
+ANN_MLP,Family_Weighted,DoS Hulk,4792,4364,0.9106844741235393
+ANN_MLP,Family_Weighted,DoS Slowhttptest,880,874,0.9931818181818182
+ANN_MLP,Family_Weighted,DoS slowloris,927,922,0.9946062567421791
+ANN_MLP,Family_Weighted,FTP-Patator,1270,1270,1.0
+ANN_MLP,Family_Weighted,Heartbleed,2,2,1.0
+ANN_MLP,Family_Weighted,Infiltration,6,5,0.8333333333333334
+ANN_MLP,Family_Weighted,PortScan,4798,4542,0.9466444351813256
+ANN_MLP,Family_Weighted,SSH-Patator,943,934,0.9904559915164369
+ANN_MLP,Family_Weighted,Web Attack � Brute Force,241,239,0.991701244813278
+ANN_MLP,Family_Weighted,Web Attack � Sql Injection,4,4,1.0
+ANN_MLP,Family_Weighted,Web Attack � XSS,105,104,0.9904761904761905
