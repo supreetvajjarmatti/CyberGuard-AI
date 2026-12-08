@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import Papa from "papaparse";
 import "./App.css";
@@ -7,6 +8,7 @@ const API_URL =
   `${window.location.protocol}//${window.location.hostname}:8000`;
 
 const HISTORY_KEY = "cyberguard_prediction_history";
+const THEME_KEY = "cyberguard_theme";
 
 function readHistory() {
   try {
@@ -43,9 +45,11 @@ function downloadCSV(history) {
     Risk: item.risk_level,
     TotalRecords: item.total_records ?? 1,
     BENIGNCount:
-      item.benign_count ?? (Number(item.target) === 0 ? 1 : 0),
+      item.benign_count ??
+      (Number(item.target) === 0 ? 1 : 0),
     ATTACKCount:
-      item.attack_count ?? (Number(item.target) === 1 ? 1 : 0),
+      item.attack_count ??
+      (Number(item.target) === 1 ? 1 : 0),
     SkippedRows: item.skipped_rows ?? 0,
     Message: item.message
   }));
@@ -87,41 +91,6 @@ function PageHeading({ title, subtitle, apiStatus }) {
   );
 }
 
-function ResultCard({ item }) {
-  const isAttack = Number(item.target) === 1;
-
-  return (
-    <div className={`result-card ${isAttack ? "attack" : "benign"}`}>
-      <div className="result-top">
-        <div>
-          <span className="eyebrow">CLASSIFICATION RESULT</span>
-          <h2>{item.prediction}</h2>
-          <p>{item.message}</p>
-        </div>
-
-        <span className="result-symbol">
-          {isAttack ? "!" : "✓"}
-        </span>
-      </div>
-
-      <div className="result-details">
-        <div>
-          <span>Target</span>
-          <strong>{item.target}</strong>
-        </div>
-        <div>
-          <span>Confidence</span>
-          <strong>{item.confidence}%</strong>
-        </div>
-        <div>
-          <span>Risk Level</span>
-          <strong>{item.risk_level}</strong>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function App() {
   const [apiStatus, setApiStatus] = useState("Checking...");
   const [selectedFile, setSelectedFile] = useState(null);
@@ -135,20 +104,22 @@ function App() {
 
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem("cyberguard_theme") || "dark";
+      return localStorage.getItem(THEME_KEY) || "dark";
     } catch {
       return "dark";
     }
   });
 
+  // Save the selected appearance.
   useEffect(() => {
     try {
-      localStorage.setItem("cyberguard_theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
     } catch {
-      // Theme still works for the current session.
+      // Theme remains available for the current session.
     }
   }, [theme]);
 
+  // Check backend health every 10 seconds.
   useEffect(() => {
     let mounted = true;
 
@@ -178,6 +149,7 @@ function App() {
     };
   }, []);
 
+  // Save prediction history in browser Local Storage.
   useEffect(() => {
     try {
       localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
@@ -188,6 +160,7 @@ function App() {
     }
   }, [history]);
 
+  // Read and validate the uploaded CSV file.
   const handleFileChange = (event) => {
     const file = event.target.files?.[0];
 
@@ -228,6 +201,7 @@ function App() {
           let rowIsValid = true;
 
           Object.entries(row).forEach(([key, value]) => {
+            // Label and Target are dataset labels, not model features.
             if (["Label", "Target", ""].includes(key)) return;
 
             if (
@@ -276,11 +250,8 @@ function App() {
     });
   };
 
+  // Send all valid CSV records to the FastAPI batch endpoint.
   const analyzeTraffic = async () => {
-    console.log("Total records:", records.length);
-console.log("First record:", records[0]);
-console.log("Feature count:", Object.keys(records[0] || {}).length);
-console.log("Feature names:", Object.keys(records[0] || {}));
     if (!records.length) {
       setError("Please upload a valid CSV file first.");
       return;
@@ -305,7 +276,9 @@ console.log("Feature names:", Object.keys(records[0] || {}));
         const detail =
           typeof data.detail === "string"
             ? data.detail
-            : JSON.stringify(data.detail || "Batch prediction failed.");
+            : JSON.stringify(
+                data.detail || "Batch prediction failed."
+              );
 
         throw new Error(detail);
       }
@@ -313,7 +286,9 @@ console.log("Feature names:", Object.keys(records[0] || {}));
       setResult(data);
 
       const savedRecord = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        id: `${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2, 8)}`,
         date: new Date().toLocaleString(),
         filename: selectedFile?.name || "Unknown file",
         prediction: "BATCH",
@@ -357,6 +332,7 @@ console.log("Feature names:", Object.keys(records[0] || {}));
     { name: "About Project", icon: "ⓘ" }
   ];
 
+  // Summary statistics from saved predictions.
   const benignCount = history.reduce(
     (total, item) =>
       total +
@@ -396,7 +372,6 @@ console.log("Feature names:", Object.keys(records[0] || {}));
     ? (attackCount / totalPredictions) * 100
     : 0;
 
-  // Most recent batch analysis for the Dashboard.
   const latestBatch = history.find(
     (item) => item.prediction === "BATCH"
   );
@@ -409,12 +384,16 @@ console.log("Feature names:", Object.keys(records[0] || {}));
 
   const latestBenignPercentage =
     latestBatch?.total_records > 0
-      ? (latestBatch.benign_count / latestBatch.total_records) * 100
+      ? (latestBatch.benign_count /
+          latestBatch.total_records) *
+        100
       : 0;
 
   const latestAttackPercentage =
     latestBatch?.total_records > 0
-      ? (latestBatch.attack_count / latestBatch.total_records) * 100
+      ? (latestBatch.attack_count /
+          latestBatch.total_records) *
+        100
       : 0;
 
   const heading = (title, subtitle) => (
@@ -511,7 +490,7 @@ console.log("Feature names:", Object.keys(records[0] || {}));
           <>
             {heading(
               "Dashboard Overview",
-              "Welcome to your intelligent network intrusion detection system."
+              "Welcome to your AI-based network intrusion detection system."
             )}
 
             <section className="welcome">
@@ -530,7 +509,9 @@ console.log("Feature names:", Object.keys(records[0] || {}));
 
                 <button
                   className="primary-button"
-                  onClick={() => setActivePage("Analyze Traffic")}
+                  onClick={() =>
+                    setActivePage("Analyze Traffic")
+                  }
                 >
                   Start Traffic Analysis <span>→</span>
                 </button>
@@ -544,7 +525,7 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                 <div className="stat-icon blue">◈</div>
                 <span>ML Algorithm</span>
                 <h2>XGBoost</h2>
-                <p>Trained classification model</p>
+                <p>Deployed classification model</p>
               </div>
 
               <div className="stat-card">
@@ -557,14 +538,14 @@ console.log("Feature names:", Object.keys(records[0] || {}));
               <div className="stat-card">
                 <div className="stat-icon green">✓</div>
                 <span>Normal Predictions</span>
-                <h2>{benignCount}</h2>
+                <h2>{benignCount.toLocaleString()}</h2>
                 <p>Saved BENIGN results</p>
               </div>
 
               <div className="stat-card">
                 <div className="stat-icon red">!</div>
                 <span>Attack Predictions</span>
-                <h2>{attackCount}</h2>
+                <h2>{attackCount.toLocaleString()}</h2>
                 <p>Saved ATTACK results</p>
               </div>
             </section>
@@ -579,10 +560,14 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                   <div className="chart-track">
                     <div
                       className="chart-bar benign-bar"
-                      style={{ width: `${benignPercentage}%` }}
+                      style={{
+                        width: `${benignPercentage}%`
+                      }}
                     />
                   </div>
-                  <strong>{benignCount.toLocaleString()}</strong>
+                  <strong>
+                    {benignCount.toLocaleString()}
+                  </strong>
                 </div>
 
                 <div className="chart-row">
@@ -590,10 +575,14 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                   <div className="chart-track">
                     <div
                       className="chart-bar attack-bar"
-                      style={{ width: `${attackPercentage}%` }}
+                      style={{
+                        width: `${attackPercentage}%`
+                      }}
                     />
                   </div>
-                  <strong>{attackCount.toLocaleString()}</strong>
+                  <strong>
+                    {attackCount.toLocaleString()}
+                  </strong>
                 </div>
 
                 <p className="chart-footnote">
@@ -602,7 +591,6 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                 </p>
               </div>
 
-              {/* REPLACED RISK DISTRIBUTION WITH LATEST BATCH ANALYSIS */}
               <div className="panel chart-panel">
                 <h2>Latest Batch Analysis</h2>
                 <p>Most recent CSV analysis summary</p>
@@ -611,7 +599,6 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                   <>
                     <div className="chart-row">
                       <span>BENIGN</span>
-
                       <div className="chart-track">
                         <div
                           className="chart-bar benign-bar"
@@ -620,7 +607,6 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                           }}
                         />
                       </div>
-
                       <strong>
                         {Number(
                           latestBatch.benign_count || 0
@@ -630,7 +616,6 @@ console.log("Feature names:", Object.keys(records[0] || {}));
 
                     <div className="chart-row">
                       <span>ATTACK</span>
-
                       <div className="chart-track">
                         <div
                           className="chart-bar attack-bar"
@@ -639,7 +624,6 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                           }}
                         />
                       </div>
-
                       <strong>
                         {Number(
                           latestBatch.attack_count || 0
@@ -724,7 +708,6 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                           <td className="filename-cell">
                             {item.filename}
                           </td>
-
                           <td>
                             {item.prediction === "BATCH" ? (
                               `Batch: ${item.benign_count} BENIGN / ${item.attack_count} ATTACK`
@@ -740,13 +723,13 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                               </span>
                             )}
                           </td>
-
                           <td>
                             {item.prediction === "BATCH"
-                              ? `${item.total_records} records`
+                              ? `${Number(
+                                  item.total_records
+                                ).toLocaleString()} records`
                               : `${item.confidence}%`}
                           </td>
-
                           <td>{item.risk_level}</td>
                         </tr>
                       ))}
@@ -799,7 +782,6 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                 {selectedFile && (
                   <div className="file-info">
                     <span>▤</span>
-
                     <div>
                       <strong>{selectedFile.name}</strong>
                       <small>
@@ -808,7 +790,6 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                           : "Reading file or awaiting validation..."}
                       </small>
                     </div>
-
                     <span className="file-check">
                       {records.length > 0 ? "✓" : "…"}
                     </span>
@@ -846,7 +827,7 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                   <div>
                     <h2>Batch Analysis Results</h2>
                     <p>
-                      The model has completed classification of the valid
+                      The deployed XGBoost model has classified the valid
                       CSV records.
                     </p>
                   </div>
@@ -860,21 +841,27 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                   <div className="stat-card">
                     <span>Total Records Analysed</span>
                     <h2>
-                      {result.total_records.toLocaleString()}
+                      {Number(
+                        result.total_records || 0
+                      ).toLocaleString()}
                     </h2>
                   </div>
 
                   <div className="stat-card">
                     <span>BENIGN Predictions</span>
                     <h2 className="green-text">
-                      {result.benign_count.toLocaleString()}
+                      {Number(
+                        result.benign_count || 0
+                      ).toLocaleString()}
                     </h2>
                   </div>
 
                   <div className="stat-card">
                     <span>ATTACK Predictions</span>
                     <h2 className="red-text">
-                      {result.attack_count.toLocaleString()}
+                      {Number(
+                        result.attack_count || 0
+                      ).toLocaleString()}
                     </h2>
                   </div>
                 </section>
@@ -919,12 +906,16 @@ console.log("Feature names:", Object.keys(records[0] || {}));
 
               <div className="stat-card">
                 <span>BENIGN Results</span>
-                <h2 className="green-text">{benignCount}</h2>
+                <h2 className="green-text">
+                  {benignCount.toLocaleString()}
+                </h2>
               </div>
 
               <div className="stat-card">
                 <span>ATTACK Results</span>
-                <h2 className="red-text">{attackCount}</h2>
+                <h2 className="red-text">
+                  {attackCount.toLocaleString()}
+                </h2>
               </div>
             </section>
 
@@ -956,7 +947,9 @@ console.log("Feature names:", Object.keys(records[0] || {}));
 
                   <button
                     className="primary-button"
-                    onClick={() => setActivePage("Analyze Traffic")}
+                    onClick={() =>
+                      setActivePage("Analyze Traffic")
+                    }
                   >
                     Analyze Traffic
                   </button>
@@ -982,7 +975,6 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                           <td className="filename-cell">
                             {item.filename}
                           </td>
-
                           <td>
                             {item.prediction === "BATCH" ? (
                               `Batch: ${item.benign_count} BENIGN / ${item.attack_count} ATTACK`
@@ -998,15 +990,14 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                               </span>
                             )}
                           </td>
-
                           <td>
                             {item.prediction === "BATCH"
-                              ? `${item.total_records} records`
+                              ? `${Number(
+                                  item.total_records
+                                ).toLocaleString()} records`
                               : `${item.confidence}%`}
                           </td>
-
                           <td>{item.risk_level}</td>
-
                           <td>
                             <button
                               className="icon-button"
@@ -1103,7 +1094,8 @@ console.log("Feature names:", Object.keys(records[0] || {}));
               <p className="report-description">
                 Reports include the analysis date, uploaded filename,
                 predicted class, target value, confidence, risk level and
-                prediction message. Only saved results are included.
+                prediction message. Batch reports contain aggregate
+                classification counts. Only saved results are included.
               </p>
 
               {!history.length && (
@@ -1120,41 +1112,57 @@ console.log("Feature names:", Object.keys(records[0] || {}));
           <>
             {heading(
               "Model Performance",
-              "Comparison and evaluation of machine learning algorithms."
+              "Offline model comparison and evaluation results from the project experiments."
             )}
 
-            <section className="stats">
-              <div className="stat-card">
-                <span>Selected Algorithm</span>
-                <h2>XGBoost</h2>
-                <p>Main prediction model</p>
+            <section className="panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>How to Read This Page</h2>
+                  <p>
+                    These are saved experiment results, not a live
+                    evaluation of the currently uploaded CSV.
+                  </p>
+                </div>
+                <span className="small-tag">
+                  Offline Evaluation
+                </span>
               </div>
 
-              <div className="stat-card">
-                <span>Input Features</span>
-                <h2>78</h2>
-                <p>Network traffic attributes</p>
+              <div className="evaluation-grid">
+                <div>
+                  <span>Deployed Model</span>
+                  <strong>XGBoost</strong>
+                </div>
+                <div>
+                  <span>Input Features</span>
+                  <strong>78</strong>
+                </div>
+                <div>
+                  <span>Output Classes</span>
+                  <strong>2</strong>
+                </div>
+                <div>
+                  <span>Dataset</span>
+                  <strong>CIC-IDS2017</strong>
+                </div>
               </div>
 
-              <div className="stat-card">
-                <span>Classification</span>
-                <h2>Binary</h2>
-                <p>BENIGN / ATTACK</p>
-              </div>
-
-              <div className="stat-card">
-                <span>Dataset</span>
-                <h2>CIC-IDS2017</h2>
-                <p>Network traffic dataset</p>
-              </div>
+              <p className="report-description">
+                The Analyze Traffic page uses the deployed XGBoost
+                pipeline through FastAPI. The experiments below were
+                conducted separately and their results are displayed here
+                for reporting and comparison.
+              </p>
             </section>
 
             <section className="panel">
-              <h2>Algorithm Comparison</h2>
+              <h2>Experiment 1 – Stratified Random Evaluation</h2>
 
               <p className="report-description">
-                Results from the project's stratified random train-test
-                evaluation.
+                The original model comparison used a stratified random
+                train-test evaluation. The following are the recorded
+                results from that evaluation.
               </p>
 
               <div className="table-wrap">
@@ -1200,7 +1208,10 @@ console.log("Feature names:", Object.keys(records[0] || {}));
 
                     <tr className="highlight-row">
                       <td>
-                        <strong>XGBoost (Selected)</strong>
+                        <strong>XGBoost</strong>
+                        <span className="selected-model">
+                          Selected model
+                        </span>
                       </td>
                       <td>99.91%</td>
                       <td>99.66%</td>
@@ -1213,18 +1224,19 @@ console.log("Feature names:", Object.keys(records[0] || {}));
               </div>
 
               <p className="chart-footnote">
-                These are random stratified split results. They should not
-                be interpreted as performance on unseen attack families.
+                This is a separate earlier evaluation. Its results should
+                not be mixed with the Experiment A or Experiment B results.
               </p>
             </section>
 
             <section className="panel">
-              <h2>Unseen-Day Evaluation</h2>
+              <h2>Experiment A – Friday Unseen-Day Evaluation</h2>
 
               <p className="report-description">
-                An additional experiment trained the model using Monday
-                to Thursday records and evaluated it on Friday records,
-                containing attack families not present in training.
+                In this experiment, the model was trained using Monday
+                to Thursday network traffic records and evaluated using
+                Friday records that were held out from training and
+                tuning.
               </p>
 
               <div className="evaluation-grid">
@@ -1242,31 +1254,309 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                 </div>
                 <div>
                   <span>F1 Score</span>
-                  <strong>0.1653</strong>
+                  <strong>16.53%</strong>
                 </div>
               </div>
 
               <div className="evaluation-warning">
                 <strong>Important finding</strong>
                 <p>
-                  The model showed a significant reduction in attack
-                  detection on Friday's unseen attack families. This
-                  indicates a generalization challenge caused by
-                  differences in traffic patterns and attack distributions.
+                  The model detected only a small proportion of the
+                  attacks in the Friday holdout. This shows that strong
+                  random-split results do not necessarily mean that a
+                  model will generalize to traffic collected on a
+                  different day or containing different attack patterns.
                 </p>
               </div>
             </section>
 
             <section className="panel">
-              <h2>Performance Interpretation</h2>
+              <h2>Experiment B – Family-Aware Grouped Benchmark</h2>
 
               <p className="report-description">
-                XGBoost achieved the highest accuracy in the stratified
-                random evaluation. However, the unseen-day experiment
-                demonstrated that random-split performance does not
-                guarantee detection of previously unseen attack patterns.
-                Both results are reported to provide an honest assessment
-                of the system.
+                Experiment B compared five machine learning and deep
+                learning algorithms. It used grouped train, validation
+                and test splits to prevent identical feature-vector
+                groups from appearing in more than one split.
+              </p>
+
+              <div className="evaluation-grid">
+                <div>
+                  <span>Training Records</span>
+                  <strong>159,707</strong>
+                </div>
+                <div>
+                  <span>Validation Records</span>
+                  <strong>39,927</strong>
+                </div>
+                <div>
+                  <span>Test Records</span>
+                  <strong>49,909</strong>
+                </div>
+                <div>
+                  <span>Input Features</span>
+                  <strong>78</strong>
+                </div>
+              </div>
+
+              <h3>Algorithms Compared</h3>
+
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Algorithm</th>
+                      <th>Model Type</th>
+                      <th>Validation F1 Score</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    <tr>
+                      <td>Logistic Regression – Baseline</td>
+                      <td>Machine Learning</td>
+                      <td>92.147%</td>
+                    </tr>
+                    <tr>
+                      <td>Logistic Regression – Weighted</td>
+                      <td>Machine Learning</td>
+                      <td>88.360%</td>
+                    </tr>
+                    <tr>
+                      <td>Decision Tree – Weighted</td>
+                      <td>Machine Learning</td>
+                      <td>99.788%</td>
+                    </tr>
+                    <tr>
+                      <td>Random Forest – Baseline</td>
+                      <td>Machine Learning</td>
+                      <td>99.862%</td>
+                    </tr>
+                    <tr>
+                      <td>ANN / MLP – Baseline</td>
+                      <td>Deep Learning</td>
+                      <td>98.171%</td>
+                    </tr>
+                    <tr>
+                      <td>ANN / MLP – Weighted</td>
+                      <td>Deep Learning</td>
+                      <td>96.530%</td>
+                    </tr>
+                    <tr>
+                      <td>XGBoost – Weighted</td>
+                      <td>Machine Learning</td>
+                      <td>99.906%</td>
+                    </tr>
+                    <tr className="highlight-row">
+                      <td>
+                        <strong>XGBoost – Baseline</strong>
+                        <span className="selected-model">
+                          Selected model
+                        </span>
+                      </td>
+                      <td>Machine Learning</td>
+                      <td>
+                        <strong>99.923%</strong>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="chart-footnote">
+                The table displays the recorded validation F1 scores
+                available for these configurations. It does not imply
+                that unlisted baseline or weighted configurations were
+                not trained. XGBoost Baseline was selected using
+                validation F1.
+              </p>
+
+              <h3>Selected XGBoost – Validation Metrics</h3>
+
+              <div className="evaluation-grid">
+                <div>
+                  <span>Accuracy</span>
+                  <strong>99.920%</strong>
+                </div>
+                <div>
+                  <span>Precision</span>
+                  <strong>99.875%</strong>
+                </div>
+                <div>
+                  <span>Recall</span>
+                  <strong>99.971%</strong>
+                </div>
+                <div>
+                  <span>F1 Score</span>
+                  <strong>99.923%</strong>
+                </div>
+              </div>
+
+              <p className="chart-footnote">
+                Validation ROC-AUC: 99.996%.
+              </p>
+            </section>
+
+            <section className="panel">
+              <h2>Experiment B – Final Reserved Test Results</h2>
+
+              <p className="report-description">
+                After selecting XGBoost Baseline using the validation
+                results, the saved model was evaluated on the reserved
+                test split. The test split was not used for model
+                training or model selection.
+              </p>
+
+              <div className="evaluation-grid">
+                <div>
+                  <span>Accuracy</span>
+                  <strong>99.9279%</strong>
+                </div>
+                <div>
+                  <span>Precision</span>
+                  <strong>99.9074%</strong>
+                </div>
+                <div>
+                  <span>Recall</span>
+                  <strong>99.9537%</strong>
+                </div>
+                <div>
+                  <span>F1 Score</span>
+                  <strong>99.9306%</strong>
+                </div>
+              </div>
+
+              <div className="evaluation-grid">
+                <div>
+                  <span>ROC-AUC</span>
+                  <strong>99.9974%</strong>
+                </div>
+                <div>
+                  <span>Specificity</span>
+                  <strong>99.9000%</strong>
+                </div>
+                <div>
+                  <span>False Positive Rate</span>
+                  <strong>0.1000%</strong>
+                </div>
+                <div>
+                  <span>Test Records</span>
+                  <strong>49,909</strong>
+                </div>
+              </div>
+
+              <h3>Confusion Matrix</h3>
+
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Actual / Predicted</th>
+                      <th>BENIGN</th>
+                      <th>ATTACK</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>BENIGN</td>
+                      <td>23,973 (TN)</td>
+                      <td>24 (FP)</td>
+                    </tr>
+                    <tr>
+                      <td>ATTACK</td>
+                      <td>12 (FN)</td>
+                      <td>25,900 (TP)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="chart-footnote">
+                The test set contained 23,997 BENIGN records and 25,912
+                ATTACK records. The confusion matrix contains 36
+                classification errors.
+              </p>
+
+              <div className="evaluation-warning">
+                <strong>Evaluation limitation</strong>
+                <p>
+                  Experiment B separated identical feature-vector groups
+                  across train, validation and test. However, records
+                  from the same original CIC-IDS2017 capture files can
+                  still occur in different splits. Therefore, this
+                  experiment is not an unseen-capture-file evaluation
+                  and does not guarantee the same performance on
+                  real-world network traffic.
+                </p>
+              </div>
+            </section>
+
+            <section className="panel">
+              <h2>Deep Learning Model – ANN / MLP</h2>
+
+              <p className="report-description">
+                Experiment B also included an Artificial Neural Network
+                using a Multi-Layer Perceptron (MLP). This is the
+                project's deep learning comparison model.
+              </p>
+
+              <div className="tech-grid">
+                <div>
+                  <strong>Architecture</strong>
+                  <span>Two hidden layers: 128 and 64 neurons</span>
+                </div>
+                <div>
+                  <strong>Activation</strong>
+                  <span>ReLU</span>
+                </div>
+                <div>
+                  <strong>Optimizer</strong>
+                  <span>Adam</span>
+                </div>
+                <div>
+                  <strong>Baseline Validation F1</strong>
+                  <span>98.171%</span>
+                </div>
+              </div>
+
+              <p className="report-description">
+                ANN/MLP was trained and evaluated as a comparison
+                algorithm. XGBoost Baseline achieved the highest
+                validation F1 among the recorded configurations and
+                was selected as the final model.
+              </p>
+
+              <div className="evaluation-warning">
+                <strong>Which model does the application use?</strong>
+                <p>
+                  The current FastAPI prediction service loads the
+                  XGBoost pipeline. It does not load or serve the
+                  ANN/MLP model. The ANN/MLP results are displayed here
+                  as offline experiment results.
+                </p>
+              </div>
+            </section>
+
+            <section className="panel">
+              <h2>Overall Performance Interpretation</h2>
+
+              <p className="report-description">
+                The project reports multiple evaluations because each
+                experiment examines a different aspect of model
+                performance. The original stratified evaluation provides
+                a baseline comparison. Experiment A examines performance
+                on a separate Friday capture day. Experiment B compares
+                machine learning and deep learning configurations using
+                grouped feature-vector splits and evaluates the selected
+                XGBoost model on a reserved test split.
+              </p>
+
+              <p className="report-description">
+                The results should be interpreted with their evaluation
+                limitations. In particular, Experiment A demonstrates
+                difficulty generalizing to Friday traffic, while
+                Experiment B does not represent a fully capture-file-
+                separated or real-world network evaluation.
               </p>
             </section>
           </>
@@ -1281,44 +1571,44 @@ console.log("Feature names:", Object.keys(records[0] || {}));
             )}
 
             <section className="panel architecture-panel">
-              <h2>System Workflow</h2>
+              <h2>Deployed Application Workflow</h2>
 
               <p className="report-description">
-                The following architecture illustrates how network traffic
-                records are processed and classified.
+                This workflow shows how uploaded network traffic records
+                are processed by the deployed XGBoost model.
               </p>
 
               <div className="architecture-flow">
                 {[
                   [
                     "01",
-                    "CIC-IDS2017 Dataset",
-                    "Network traffic records"
+                    "CIC-IDS2017 CSV",
+                    "Uploaded network traffic records"
                   ],
                   [
                     "02",
                     "Data Preprocessing",
-                    "Cleaning and handling missing values"
+                    "Numeric conversion and invalid-row handling"
                   ],
                   [
                     "03",
                     "Feature Processing",
-                    "78 numerical network features"
+                    "78 numerical network traffic features"
                   ],
                   [
                     "04",
-                    "XGBoost Classifier",
-                    "Machine learning prediction"
+                    "XGBoost Pipeline",
+                    "Median imputation followed by XGBoost classification"
                   ],
                   [
                     "05",
                     "FastAPI Backend",
-                    "Prediction API and response"
+                    "Batch prediction API and response"
                   ],
                   [
                     "06",
                     "React Dashboard",
-                    "Display BENIGN or ATTACK result"
+                    "Display BENIGN and ATTACK prediction counts"
                   ]
                 ].map(([number, title, description], index, array) => (
                   <div key={number}>
@@ -1337,6 +1627,39 @@ console.log("Feature names:", Object.keys(records[0] || {}));
             </section>
 
             <section className="panel">
+              <h2>Experiment Workflow</h2>
+
+              <p className="report-description">
+                The following algorithms were also evaluated during
+                offline model comparison. They are not all deployed
+                in the current prediction API.
+              </p>
+
+              <div className="tech-grid">
+                <div>
+                  <strong>Logistic Regression</strong>
+                  <span>Machine learning comparison</span>
+                </div>
+                <div>
+                  <strong>Decision Tree</strong>
+                  <span>Machine learning comparison</span>
+                </div>
+                <div>
+                  <strong>Random Forest</strong>
+                  <span>Machine learning comparison</span>
+                </div>
+                <div>
+                  <strong>ANN / MLP</strong>
+                  <span>Deep learning comparison model</span>
+                </div>
+                <div>
+                  <strong>XGBoost</strong>
+                  <span>Selected and deployed model</span>
+                </div>
+              </div>
+            </section>
+
+            <section className="panel">
               <h2>Technology Components</h2>
 
               <div className="tech-grid">
@@ -1346,23 +1669,31 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                 </div>
                 <div>
                   <strong>Pandas & NumPy</strong>
-                  <span>Data processing</span>
+                  <span>Dataset processing and numerical operations</span>
+                </div>
+                <div>
+                  <strong>Scikit-learn</strong>
+                  <span>Preprocessing, evaluation and MLP implementation</span>
                 </div>
                 <div>
                   <strong>XGBoost</strong>
-                  <span>Classification algorithm</span>
+                  <span>Deployed classification algorithm</span>
                 </div>
                 <div>
                   <strong>FastAPI</strong>
                   <span>Backend REST API</span>
                 </div>
                 <div>
-                  <strong>React</strong>
+                  <strong>React + Vite</strong>
                   <span>Frontend dashboard</span>
                 </div>
                 <div>
                   <strong>Joblib</strong>
                   <span>Model serialization and loading</span>
+                </div>
+                <div>
+                  <strong>CIC-IDS2017</strong>
+                  <span>Network traffic dataset</span>
                 </div>
               </div>
             </section>
@@ -1388,8 +1719,7 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                 <h2>CyberGuard-AI</h2>
 
                 <p>
-                  Intelligent Network Intrusion Detection System Using
-                  Artificial Intelligence and Machine Learning.
+                  AI-Based Network Intrusion Detection System.
                 </p>
               </div>
             </section>
@@ -1398,11 +1728,11 @@ console.log("Feature names:", Object.keys(records[0] || {}));
               <h2>Project Objective</h2>
 
               <p className="report-description">
-                CyberGuard-AI is a network traffic classification
+                CyberGuard-AI is an AI-based network intrusion detection
                 prototype developed to identify normal and potentially
                 malicious network traffic using machine learning
-                techniques. It uses network-flow features to classify
-                records as BENIGN or ATTACK.
+                techniques. It uses 78 numerical network-flow features
+                to classify records as BENIGN or ATTACK.
               </p>
             </section>
 
@@ -1412,7 +1742,7 @@ console.log("Feature names:", Object.keys(records[0] || {}));
               <div className="tech-grid">
                 <div>
                   <strong>Python</strong>
-                  <span>Backend language</span>
+                  <span>Backend and machine learning language</span>
                 </div>
                 <div>
                   <strong>FastAPI</strong>
@@ -1420,15 +1750,23 @@ console.log("Feature names:", Object.keys(records[0] || {}));
                 </div>
                 <div>
                   <strong>XGBoost</strong>
-                  <span>Main ML classifier</span>
+                  <span>Main deployed ML classifier</span>
                 </div>
                 <div>
-                  <strong>React</strong>
+                  <strong>React + Vite</strong>
                   <span>Frontend interface</span>
                 </div>
                 <div>
                   <strong>Scikit-learn</strong>
-                  <span>ML utilities and comparison</span>
+                  <span>Preprocessing and model comparison</span>
+                </div>
+                <div>
+                  <strong>Pandas & NumPy</strong>
+                  <span>Data processing</span>
+                </div>
+                <div>
+                  <strong>Joblib</strong>
+                  <span>Model saving and loading</span>
                 </div>
                 <div>
                   <strong>CIC-IDS2017</strong>
@@ -1438,44 +1776,63 @@ console.log("Feature names:", Object.keys(records[0] || {}));
             </section>
 
             <section className="panel">
-              <h2>Machine Learning Algorithms</h2>
+              <h2>Machine Learning and Deep Learning Algorithms</h2>
 
               <div className="algorithm-list">
                 <div>
                   Logistic Regression
-                  <span>Model comparison</span>
+                  <span>Machine learning comparison</span>
                 </div>
                 <div>
                   Decision Tree
-                  <span>Model comparison</span>
+                  <span>Machine learning comparison</span>
                 </div>
                 <div>
                   Random Forest
-                  <span>Model comparison</span>
+                  <span>Machine learning comparison</span>
+                </div>
+                <div>
+                  ANN / MLP
+                  <span>Deep learning comparison model – Experiment B</span>
                 </div>
                 <div>
                   XGBoost
                   <span className="selected-model">
-                    Main prediction model
+                    Selected and deployed prediction model
                   </span>
                 </div>
               </div>
 
               <p className="report-description">
-                The model uses 78 numerical network traffic features.
-                Its output is a binary classification: BENIGN (0) or
-                ATTACK (1).
+                Experiment B compared traditional machine learning
+                algorithms with an ANN/MLP deep learning model.
+                XGBoost Baseline was selected based on its validation
+                performance and is the model currently used by the
+                FastAPI prediction service.
+              </p>
+
+              <p className="report-description">
+                The system performs binary classification:
+                BENIGN (0) or ATTACK (1). It does not identify the
+                exact attack family in its current deployed prediction
+                output.
               </p>
             </section>
 
             <section className="panel limitation-panel">
-              <h2>Current System Scope</h2>
+              <h2>Current System Scope and Limitations</h2>
 
               <p>
-                This version analyzes all valid rows in uploaded CSV
+                This version analyzes valid rows in uploaded CSV
                 network-flow files using batch prediction. It does not
-                yet capture live packets or automatically block network
-                attacks.
+                currently capture live network packets or automatically
+                block attacks.
+              </p>
+
+              <p>
+                The Model Performance page presents saved offline
+                experiment results. It does not retrain models or
+                automatically evaluate each newly uploaded CSV.
               </p>
             </section>
           </>
