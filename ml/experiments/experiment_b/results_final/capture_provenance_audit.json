@@ -1,0 +1,62 @@
+{
+    "source_files": [
+        "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX_cleaned.csv",
+        "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX_cleaned.csv",
+        "Friday-WorkingHours-Morning.pcap_ISCX_cleaned.csv",
+        "Monday-WorkingHours.pcap_ISCX_cleaned.csv",
+        "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX_cleaned.csv",
+        "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX_cleaned.csv",
+        "Tuesday-WorkingHours.pcap_ISCX_cleaned.csv",
+        "Wednesday-workingHours.pcap_ISCX_cleaned.csv"
+    ],
+    "splits": {
+        "Training": {
+            "total_records": 159707,
+            "matched_records": 159707,
+            "unmatched_records": 0,
+            "ambiguous_records": 4676,
+            "source_candidate_counts": {
+                "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX_cleaned.csv": 23785,
+                "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX_cleaned.csv": 25062,
+                "Friday-WorkingHours-Morning.pcap_ISCX_cleaned.csv": 9511,
+                "Monday-WorkingHours.pcap_ISCX_cleaned.csv": 18169,
+                "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX_cleaned.csv": 11627,
+                "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX_cleaned.csv": 8851,
+                "Tuesday-WorkingHours.pcap_ISCX_cleaned.csv": 24731,
+                "Wednesday-workingHours.pcap_ISCX_cleaned.csv": 49996
+            }
+        },
+        "Validation": {
+            "total_records": 39927,
+            "matched_records": 39927,
+            "unmatched_records": 0,
+            "ambiguous_records": 1188,
+            "source_candidate_counts": {
+                "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX_cleaned.csv": 5947,
+                "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX_cleaned.csv": 6290,
+                "Friday-WorkingHours-Morning.pcap_ISCX_cleaned.csv": 2333,
+                "Monday-WorkingHours.pcap_ISCX_cleaned.csv": 4561,
+                "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX_cleaned.csv": 3029,
+                "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX_cleaned.csv": 2248,
+                "Tuesday-WorkingHours.pcap_ISCX_cleaned.csv": 6279,
+                "Wednesday-workingHours.pcap_ISCX_cleaned.csv": 12485
+            }
+        },
+        "Test": {
+            "total_records": 49909,
+            "matched_records": 49909,
+            "unmatched_records": 0,
+            "ambiguous_records": 1529,
+            "source_candidate_counts": {
+                "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX_cleaned.csv": 7456,
+                "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX_cleaned.csv": 7959,
+                "Friday-WorkingHours-Morning.pcap_ISCX_cleaned.csv": 3018,
+                "Monday-WorkingHours.pcap_ISCX_cleaned.csv": 5730,
+                "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX_cleaned.csv": 3725,
+                "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX_cleaned.csv": 2860,
+                "Tuesday-WorkingHours.pcap_ISCX_cleaned.csv": 7880,
+                "Wednesday-workingHours.pcap_ISCX_cleaned.csv": 15594
+            }
+        }
+    }
+}
