@@ -98,7 +98,60 @@ class CyberGuardPredictor:
         return row
 
     # Prepare and validate the complete input dataset.
+    
+    # Prepare and validate the complete input dataset efficiently.
     def _prepare_dataframe(self, records):
+
+        if not records:
+            raise ValueError(
+                "No records provided for prediction."
+            )
+
+        # Construct the DataFrame directly from input records.
+        data = pd.DataFrame.from_records(records)
+
+        expected_names = set(self.feature_names)
+        incoming_names = set(data.columns)
+
+        missing_features = expected_names - incoming_names
+        unexpected_features = incoming_names - expected_names
+
+        if missing_features:
+            raise ValueError(
+                "Missing required features: "
+                + ", ".join(sorted(missing_features))
+            )
+
+        if unexpected_features:
+            raise ValueError(
+                "Unexpected features found: "
+                + ", ".join(sorted(unexpected_features))
+            )
+
+        # Maintain exactly the feature order used during training.
+        data = data.loc[:, self.feature_names]
+
+        # Convert feature columns to numeric values.
+        try:
+            data = data.apply(
+                pd.to_numeric,
+                errors="raise"
+            )
+        except (ValueError, TypeError) as error:
+            raise ValueError(
+                f"Input contains non-numeric feature values: {error}"
+            )
+
+        # Reject missing, infinite and invalid values.
+        values = data.to_numpy(dtype=np.float64)
+
+        if not np.isfinite(values).all():
+            raise ValueError(
+                "Input contains missing or non-finite feature values."
+            )
+
+        return data
+
 
         if not records:
             raise ValueError(

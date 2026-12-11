@@ -251,26 +251,58 @@ function App() {
   };
 
   // Send all valid CSV records to the FastAPI batch endpoint.
-  const analyzeTraffic = async () => {
-    if (!records.length) {
-      setError("Please upload a valid CSV file first.");
-      return;
-    }
+ 
+  // Send records to FastAPI in smaller batches.
+  
+const analyzeTraffic = async () => {
+  if (!records.length) {
+    setError("Please upload a valid CSV file first.");
+    return;
+  }
 
-    setLoading(true);
-    setError("");
-    setResult(null);
+  setLoading(true);
+  setError("");
+  setResult(null);
 
-    try {
+  try {
+    const batchSize = 20000;
+
+    let totalRecords = 0;
+    let benignCount = 0;
+    let attackCount = 0;
+
+    const totalBatches = Math.ceil(records.length / batchSize);
+
+    console.log("========== BATCH ANALYSIS STARTED ==========");
+    console.log("Total valid CSV records:", records.length);
+    console.log("Batch size:", batchSize);
+    console.log("Total batches:", totalBatches);
+
+    for (let i = 0; i < records.length; i += batchSize) {
+      const batch = records.slice(i, i + batchSize);
+      const batchNumber = Math.floor(i / batchSize) + 1;
+
+      console.log(
+        `Processing batch ${batchNumber}/${totalBatches} | Records: ${batch.length}`
+      );
+
       const response = await fetch(`${API_URL}/predict/batch`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ records })
+        body: JSON.stringify({ records: batch })
       });
 
-      const data = await response.json();
+      let data;
+
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error(
+          `Batch ${batchNumber}: Backend returned an invalid response.`
+        );
+      }
 
       if (!response.ok) {
         const detail =
@@ -280,37 +312,105 @@ function App() {
                 data.detail || "Batch prediction failed."
               );
 
-        throw new Error(detail);
+        throw new Error(`Batch ${batchNumber} failed: ${detail}`);
       }
 
-      setResult(data);
+      const batchTotal = Number(data.total_records);
+      const batchBenign = Number(data.benign_count);
+      const batchAttack = Number(data.attack_count);
 
-      const savedRecord = {
-        id: `${Date.now()}-${Math.random()
-          .toString(36)
-          .slice(2, 8)}`,
-        date: new Date().toLocaleString(),
-        filename: selectedFile?.name || "Unknown file",
-        prediction: "BATCH",
-        target: null,
-        confidence: null,
-        risk_level: "SUMMARY",
-        message: `Batch analysis completed for ${data.total_records} records.`,
-        total_records: data.total_records,
-        benign_count: data.benign_count,
-        attack_count: data.attack_count,
-        skipped_rows: skippedRows
-      };
+      // Validate backend response counts.
+      if (
+        !Number.isSafeInteger(batchTotal) ||
+        !Number.isSafeInteger(batchBenign) ||
+        !Number.isSafeInteger(batchAttack) ||
+        batchTotal !== batch.length ||
+        batchBenign < 0 ||
+        batchAttack < 0 ||
+        batchBenign + batchAttack !== batchTotal
+      ) {
+        throw new Error(
+          `Batch ${batchNumber}: Invalid prediction counts received from backend.`
+        );
+      }
 
-      setHistory((previous) => [savedRecord, ...previous]);
-    } catch (err) {
-      setError(
-        err.message || "Unable to connect to the backend."
-      );
-    } finally {
-      setLoading(false);
+      // Aggregate counts from every batch.
+      totalRecords += batchTotal;
+      benignCount += batchBenign;
+      attackCount += batchAttack;
+
+      console.log("Batch result:", {
+        batchNumber,
+        batchSize: batch.length,
+        total: batchTotal,
+        benign: batchBenign,
+        attack: batchAttack
+      });
+
+      console.log("Running totals:", {
+        totalRecords,
+        benignCount,
+        attackCount
+      });
     }
-  };
+
+    // Final count verification.
+    const finalResult = {
+      total_records: totalRecords,
+      benign_count: benignCount,
+      attack_count: attackCount
+    };
+
+    console.log("========== FINAL ANALYSIS RESULT ==========");
+    console.log(finalResult);
+
+    if (
+      totalRecords !== records.length ||
+      benignCount + attackCount !== totalRecords
+    ) {
+      throw new Error(
+        "Final count mismatch. Please check the backend batch responses."
+      );
+    }
+
+    // Display final results.
+    setResult(finalResult);
+
+    // Save one summary record in history.
+    const savedRecord = {
+      id: `${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2, 8)}`,
+      date: new Date().toLocaleString(),
+      filename: selectedFile?.name || "Unknown file",
+      prediction: "BATCH",
+      target: null,
+      confidence: null,
+      risk_level: "SUMMARY",
+      message: `Batch analysis completed for ${totalRecords} records.`,
+      total_records: totalRecords,
+      benign_count: benignCount,
+      attack_count: attackCount,
+      skipped_rows: skippedRows
+    };
+
+    setHistory((previous) => [savedRecord, ...previous]);
+
+    console.log("Batch analysis completed successfully.");
+
+  } catch (err) {
+    console.error("Batch analysis error:", err);
+
+    setError(
+      err.message || "Unable to connect to the backend."
+    );
+
+  } finally {
+    setLoading(false);
+  }
+};
+
+
 
   const clearHistory = () => {
     if (
