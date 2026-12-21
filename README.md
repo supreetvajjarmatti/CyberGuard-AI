@@ -24,7 +24,7 @@ It uses the CIC-IDS2017 dataset for model development and provides an interactiv
 - Train and compare multiple machine learning algorithms.
 - Select an effective model for network traffic classification.
 - Develop a web-based dashboard for displaying prediction results.
-- Provide prediction confidence and threat risk levels.
+- Provide prediction confidence and threat risk levels..
 
 ## 🛠️ 3. Technologies Used
 
