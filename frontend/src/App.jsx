@@ -99,6 +99,8 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const [attackRecords, setAttackRecords] = useState([]);
+  const [attackDetailsTruncated, setAttackDetailsTruncated] = useState(false);
   const [activePage, setActivePage] = useState("Dashboard");
   const [history, setHistory] = useState(readHistory);
 
@@ -170,6 +172,8 @@ function App() {
     setRecords([]);
     setSkippedRows(0);
     setResult(null);
+    setAttackRecords([]);
+    setAttackDetailsTruncated(false);
     setError("");
 
     if (!file.name.toLowerCase().endsWith(".csv")) {
@@ -254,162 +258,188 @@ function App() {
  
   // Send records to FastAPI in smaller batches.
   
-const analyzeTraffic = async () => {
-  if (!records.length) {
-    setError("Please upload a valid CSV file first.");
-    return;
-  }
+  const analyzeTraffic = async () => {
+    if (!records.length) {
+      setError("Please upload a valid CSV file first.");
+      return;
+    }
 
-  setLoading(true);
-  setError("");
-  setResult(null);
+    setLoading(true);
+    setError("");
+    setResult(null);
+    setAttackRecords([]);
+    setAttackDetailsTruncated(false);
 
-  try {
-    const batchSize = 20000;
+    try {
+      const batchSize = 20000;
 
-    let totalRecords = 0;
-    let benignCount = 0;
-    let attackCount = 0;
+      let totalRecords = 0;
+      let benignCount = 0;
+      let attackCount = 0;
+      const allAttackRecords = [];
+      let detailsTruncated = false;
 
-    const totalBatches = Math.ceil(records.length / batchSize);
+      const totalBatches = Math.ceil(records.length / batchSize);
 
-    console.log("========== BATCH ANALYSIS STARTED ==========");
-    console.log("Total valid CSV records:", records.length);
-    console.log("Batch size:", batchSize);
-    console.log("Total batches:", totalBatches);
+      console.log("========== BATCH ANALYSIS STARTED ==========");
+      console.log("Total valid CSV records:", records.length);
+      console.log("Batch size:", batchSize);
+      console.log("Total batches:", totalBatches);
 
-    for (let i = 0; i < records.length; i += batchSize) {
-      const batch = records.slice(i, i + batchSize);
-      const batchNumber = Math.floor(i / batchSize) + 1;
+      for (let i = 0; i < records.length; i += batchSize) {
+        const batch = records.slice(i, i + batchSize);
+        const batchNumber = Math.floor(i / batchSize) + 1;
 
-      console.log(
-        `Processing batch ${batchNumber}/${totalBatches} | Records: ${batch.length}`
-      );
-
-      const response = await fetch(`${API_URL}/predict/batch`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ records: batch })
-      });
-
-      let data;
-
-      try {
-        data = await response.json();
-      } catch {
-        throw new Error(
-          `Batch ${batchNumber}: Backend returned an invalid response.`
+        console.log(
+          `Processing batch ${batchNumber}/${totalBatches} | Records: ${batch.length}`
         );
+
+        const response = await fetch(`${API_URL}/predict/batch`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ records: batch })
+        });
+
+        let data;
+
+        try {
+          data = await response.json();
+        } catch {
+          throw new Error(
+            `Batch ${batchNumber}: Backend returned an invalid response.`
+          );
+        }
+
+        if (!response.ok) {
+          const detail =
+            typeof data.detail === "string"
+              ? data.detail
+              : JSON.stringify(
+                  data.detail || "Batch prediction failed."
+                );
+
+          throw new Error(`Batch ${batchNumber} failed: ${detail}`);
+        }
+
+        const batchTotal = Number(data.total_records);
+        const batchBenign = Number(data.benign_count);
+        const batchAttack = Number(data.attack_count);
+
+        if (
+          !Number.isSafeInteger(batchTotal) ||
+          !Number.isSafeInteger(batchBenign) ||
+          !Number.isSafeInteger(batchAttack) ||
+          batchTotal !== batch.length ||
+          batchBenign < 0 ||
+          batchAttack < 0 ||
+          batchBenign + batchAttack !== batchTotal
+        ) {
+          throw new Error(
+            `Batch ${batchNumber}: Invalid prediction counts received from backend.`
+          );
+        }
+
+        totalRecords += batchTotal;
+        benignCount += batchBenign;
+        attackCount += batchAttack;
+
+        const batchAttackRecords = Array.isArray(data.attack_records)
+          ? data.attack_records
+          : [];
+
+        batchAttackRecords.forEach((item) => {
+          const localRecordNumber = Number(item.record_number);
+
+          if (
+            Number.isSafeInteger(localRecordNumber) &&
+            localRecordNumber >= 1 &&
+            localRecordNumber <= batch.length
+          ) {
+            allAttackRecords.push({
+              ...item,
+              record_number: i + localRecordNumber
+            });
+          }
+        });
+
+        if (data.attack_details_truncated === true) {
+          detailsTruncated = true;
+        }
+
+        console.log("Batch result:", {
+          batchNumber,
+          batchSize: batch.length,
+          total: batchTotal,
+          benign: batchBenign,
+          attack: batchAttack,
+          attackDetailsReturned: batchAttackRecords.length,
+          detailsTruncated: data.attack_details_truncated === true
+        });
+
+        console.log("Running totals:", {
+          totalRecords,
+          benignCount,
+          attackCount,
+          attackDetailsCollected: allAttackRecords.length
+        });
       }
 
-      if (!response.ok) {
-        const detail =
-          typeof data.detail === "string"
-            ? data.detail
-            : JSON.stringify(
-                data.detail || "Batch prediction failed."
-              );
-
-        throw new Error(`Batch ${batchNumber} failed: ${detail}`);
-      }
-
-      const batchTotal = Number(data.total_records);
-      const batchBenign = Number(data.benign_count);
-      const batchAttack = Number(data.attack_count);
-
-      // Validate backend response counts.
       if (
-        !Number.isSafeInteger(batchTotal) ||
-        !Number.isSafeInteger(batchBenign) ||
-        !Number.isSafeInteger(batchAttack) ||
-        batchTotal !== batch.length ||
-        batchBenign < 0 ||
-        batchAttack < 0 ||
-        batchBenign + batchAttack !== batchTotal
+        totalRecords !== records.length ||
+        benignCount + attackCount !== totalRecords
       ) {
         throw new Error(
-          `Batch ${batchNumber}: Invalid prediction counts received from backend.`
+          "Final count mismatch. Please check the backend batch responses."
         );
       }
 
-      // Aggregate counts from every batch.
-      totalRecords += batchTotal;
-      benignCount += batchBenign;
-      attackCount += batchAttack;
+      const finalResult = {
+        total_records: totalRecords,
+        benign_count: benignCount,
+        attack_count: attackCount
+      };
 
-      console.log("Batch result:", {
-        batchNumber,
-        batchSize: batch.length,
-        total: batchTotal,
-        benign: batchBenign,
-        attack: batchAttack
-      });
-
-      console.log("Running totals:", {
-        totalRecords,
-        benignCount,
-        attackCount
-      });
-    }
-
-    // Final count verification.
-    const finalResult = {
-      total_records: totalRecords,
-      benign_count: benignCount,
-      attack_count: attackCount
-    };
-
-    console.log("========== FINAL ANALYSIS RESULT ==========");
-    console.log(finalResult);
-
-    if (
-      totalRecords !== records.length ||
-      benignCount + attackCount !== totalRecords
-    ) {
-      throw new Error(
-        "Final count mismatch. Please check the backend batch responses."
+      console.log("========== FINAL ANALYSIS RESULT ==========");
+      console.log(finalResult);
+      console.log(
+        "Individual ATTACK records collected:",
+        allAttackRecords.length
       );
+
+      setResult(finalResult);
+      setAttackRecords(allAttackRecords);
+      setAttackDetailsTruncated(detailsTruncated);
+
+      const savedRecord = {
+        id: `${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2, 8)}`,
+        date: new Date().toLocaleString(),
+        filename: selectedFile?.name || "Unknown file",
+        prediction: "BATCH",
+        target: null,
+        confidence: null,
+        risk_level: "SUMMARY",
+        message: `Batch analysis completed for ${totalRecords} records.`,
+        total_records: totalRecords,
+        benign_count: benignCount,
+        attack_count: attackCount,
+        skipped_rows: skippedRows
+      };
+
+      setHistory((previous) => [savedRecord, ...previous]);
+      console.log("Batch analysis completed successfully.");
+    } catch (err) {
+      console.error("Batch analysis error:", err);
+      setError(
+        err.message || "Unable to connect to the backend."
+      );
+    } finally {
+      setLoading(false);
     }
-
-    // Display final results.
-    setResult(finalResult);
-
-    // Save one summary record in history.
-    const savedRecord = {
-      id: `${Date.now()}-${Math.random()
-        .toString(36)
-        .slice(2, 8)}`,
-      date: new Date().toLocaleString(),
-      filename: selectedFile?.name || "Unknown file",
-      prediction: "BATCH",
-      target: null,
-      confidence: null,
-      risk_level: "SUMMARY",
-      message: `Batch analysis completed for ${totalRecords} records.`,
-      total_records: totalRecords,
-      benign_count: benignCount,
-      attack_count: attackCount,
-      skipped_rows: skippedRows
-    };
-
-    setHistory((previous) => [savedRecord, ...previous]);
-
-    console.log("Batch analysis completed successfully.");
-
-  } catch (err) {
-    console.error("Batch analysis error:", err);
-
-    setError(
-      err.message || "Unable to connect to the backend."
-    );
-
-  } finally {
-    setLoading(false);
-  }
-};
-
+  };
 
 
   const clearHistory = () => {
@@ -972,6 +1002,98 @@ const analyzeTraffic = async () => {
                     row(s) were skipped.
                   </p>
                 )}
+
+                {/* INDIVIDUAL ATTACK DETAILS */}
+                <section className="panel">
+                  <div className="panel-heading">
+                    <div>
+                      <h2>Individual Attack Details</h2>
+                      <p>
+                        Suspicious records identified by the deployed XGBoost model.
+                      </p>
+                    </div>
+                    <span className="small-tag">
+                      {attackRecords.length.toLocaleString()} Records
+                    </span>
+                  </div>
+
+                  {attackDetailsTruncated && (
+                    <div className="evaluation-warning">
+                      <strong>Attack details partially displayed</strong>
+                      <p>
+                        The backend limits individual attack details to 500 records
+                        per batch. Aggregate ATTACK counts remain complete, but
+                        some individual records may not be displayed.
+                      </p>
+                    </div>
+                  )}
+
+                  {attackRecords.length === 0 ? (
+                    <div className="empty-state compact">
+                      <h3>No individual ATTACK records returned</h3>
+                      <p>
+                        No ATTACK records were returned by the model for this analysis.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="table-wrap">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Valid Record #</th>
+                              <th>Prediction</th>
+                              <th>Confidence</th>
+                              <th>Risk Level</th>
+                              <th>Features</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {attackRecords.map((item) => (
+                              <tr key={item.record_number}>
+                                <td>
+                                  {Number(item.record_number).toLocaleString()}
+                                </td>
+                                <td>
+                                  <span className="status-pill danger">
+                                    {item.prediction}
+                                  </span>
+                                </td>
+                                <td>{item.confidence}%</td>
+                                <td>
+                                  <span
+                                    className={`status-pill ${
+                                      item.risk_level === "HIGH"
+                                        ? "danger"
+                                        : item.risk_level === "MEDIUM"
+                                          ? "warning"
+                                          : "safe"
+                                    }`}
+                                  >
+                                    {item.risk_level}
+                                  </span>
+                                </td>
+                                <td>
+                                  <details>
+                                    <summary>View features</summary>
+                                    <pre className="attack-feature-json">
+                                      {JSON.stringify(item.features, null, 2)}
+                                    </pre>
+                                  </details>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      <p className="chart-footnote">
+                        Displaying {attackRecords.length.toLocaleString()} individual
+                        ATTACK records returned by the backend. Record numbers refer
+                        to valid CSV row order.
+                      </p>
+                    </>
+                  )}
+                </section>
 
                 <p className="saved-note">
                   ✓ Batch summary saved to your local prediction history.

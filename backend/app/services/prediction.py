@@ -41,10 +41,15 @@ class CyberGuardPredictor:
                 "Duplicate feature names found in the model feature list."
             )
 
+        if 1 not in list(self.model.classes_):
+            raise ValueError(
+                "The loaded model does not contain the ATTACK class (1)."
+            )
+
         print("CyberGuard-AI model loaded successfully.")
         print(f"Features expected: {len(self.feature_names)}")
 
-    # Validate input feature names and values.
+    # Validate one input record.
     def _validate_features(self, input_features):
 
         if not isinstance(input_features, dict):
@@ -97,61 +102,8 @@ class CyberGuardPredictor:
 
         return row
 
-    # Prepare and validate the complete input dataset.
-    
-    # Prepare and validate the complete input dataset efficiently.
+    # Prepare and validate batch data.
     def _prepare_dataframe(self, records):
-
-        if not records:
-            raise ValueError(
-                "No records provided for prediction."
-            )
-
-        # Construct the DataFrame directly from input records.
-        data = pd.DataFrame.from_records(records)
-
-        expected_names = set(self.feature_names)
-        incoming_names = set(data.columns)
-
-        missing_features = expected_names - incoming_names
-        unexpected_features = incoming_names - expected_names
-
-        if missing_features:
-            raise ValueError(
-                "Missing required features: "
-                + ", ".join(sorted(missing_features))
-            )
-
-        if unexpected_features:
-            raise ValueError(
-                "Unexpected features found: "
-                + ", ".join(sorted(unexpected_features))
-            )
-
-        # Maintain exactly the feature order used during training.
-        data = data.loc[:, self.feature_names]
-
-        # Convert feature columns to numeric values.
-        try:
-            data = data.apply(
-                pd.to_numeric,
-                errors="raise"
-            )
-        except (ValueError, TypeError) as error:
-            raise ValueError(
-                f"Input contains non-numeric feature values: {error}"
-            )
-
-        # Reject missing, infinite and invalid values.
-        values = data.to_numpy(dtype=np.float64)
-
-        if not np.isfinite(values).all():
-            raise ValueError(
-                "Input contains missing or non-finite feature values."
-            )
-
-        return data
-
 
         if not records:
             raise ValueError(
@@ -163,8 +115,9 @@ class CyberGuardPredictor:
         for index, input_features in enumerate(records):
 
             try:
-                row = self._validate_features(input_features)
-                rows.append(row)
+                rows.append(
+                    self._validate_features(input_features)
+                )
 
             except ValueError as error:
                 raise ValueError(
@@ -176,20 +129,18 @@ class CyberGuardPredictor:
             columns=self.feature_names
         )
 
-        if not np.isfinite(data.to_numpy(dtype=float)).all():
-            raise ValueError(
-                "Input contains non-finite feature values."
-            )
-
         return data
 
-    # Format individual prediction result.
+    # Format individual prediction.
     def _format_prediction(self, prediction, probabilities):
 
         prediction = int(prediction)
 
+        classes = list(self.model.classes_)
+        class_index = classes.index(prediction)
+
         confidence = float(
-            probabilities[prediction]
+            probabilities[class_index]
         ) * 100
 
         if prediction == 1:
@@ -236,20 +187,60 @@ class CyberGuardPredictor:
             probabilities[0]
         )
 
-    # Batch prediction - summary only.
+    # Batch prediction with ALL individual attack details.
     def predict_batch(self, records):
 
         data = self._prepare_dataframe(records)
 
         predictions = self.model.predict(data)
+        probabilities = self.model.predict_proba(data)
 
         benign_count = int(np.sum(predictions == 0))
         attack_count = int(np.sum(predictions == 1))
 
+        classes = list(self.model.classes_)
+        attack_class_index = classes.index(1)
+
+        attack_records = []
+
+        for index, prediction in enumerate(predictions):
+
+            if int(prediction) != 1:
+                continue
+
+            confidence = round(
+                float(
+                    probabilities[index][attack_class_index]
+                ) * 100,
+                2
+            )
+
+            if confidence >= 90:
+                risk_level = "HIGH"
+            elif confidence >= 70:
+                risk_level = "MEDIUM"
+            else:
+                risk_level = "LOW"
+
+            attack_records.append({
+                "record_number": index + 1,
+                "prediction": "ATTACK",
+                "target": 1,
+                "confidence": confidence,
+                "risk_level": risk_level,
+                "features": {
+                    key: float(value)
+                    for key, value in
+                    data.iloc[index].to_dict().items()
+                }
+            })
+
         return {
             "total_records": len(predictions),
             "benign_count": benign_count,
-            "attack_count": attack_count
+            "attack_count": attack_count,
+            "attack_records": attack_records,
+            "attack_details_truncated": False
         }
 
 
