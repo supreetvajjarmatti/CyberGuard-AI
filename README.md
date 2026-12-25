@@ -1,6 +1,6 @@
 
 # 🛡️ CyberGuard-AI
-### Intelligent Network Intrusion Detection System Using Artificial Intelligence and Machine Learning
+### **Intelligent Network Intrusion Detection System Using Artificial Intelligence and Machine Learning**
 
 <p align="center">
   <b>An AI/ML-powered network intrusion detection system for identifying normal and malicious network traffic.</b>
